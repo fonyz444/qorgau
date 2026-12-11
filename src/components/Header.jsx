@@ -6,6 +6,8 @@ import Icon from './Icon.jsx'
 const links = [
   { to: '/', label: 'nav.home', end: true },
   { to: '/simulations', label: 'nav.simulations', end: false },
+  { to: '/ai-call', label: 'nav.aiCall', end: true },
+  { to: '/check', label: 'nav.check', end: true },
   { to: '/progress', label: 'nav.progress', end: true },
 ]
 

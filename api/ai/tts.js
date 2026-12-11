@@ -1,0 +1,32 @@
+import { getAiPersona } from '../../src/lib/aiPersonas.js'
+import { TtsRequestSchema } from '../../src/lib/aiSchemas.js'
+import { redactPII } from '../../src/lib/pii.js'
+import { requireUser } from '../_lib/auth.js'
+import { synthesizeWav } from '../_lib/gemini.js'
+import { handle, parseJsonBody } from '../_lib/http.js'
+import { enforceAiRateLimit } from '../_lib/rateLimit.js'
+
+export async function POST(request) {
+  return handle(request, async () => {
+    const user = await requireUser(request)
+    const body = TtsRequestSchema.parse(await parseJsonBody(request))
+    await enforceAiRateLimit(user.id, 'tts')
+
+    const voiceName = (body.personaId && getAiPersona(body.personaId)?.voiceName) || 'Charon'
+    const cleanText = redactPII(body.text)
+
+    const wavBuffer = await synthesizeWav({
+      text: cleanText,
+      voiceName,
+    })
+
+    return new Response(wavBuffer, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/wav',
+        'Content-Length': String(wavBuffer.length),
+        'Cache-Control': 'private, max-age=3600',
+      },
+    })
+  })
+}

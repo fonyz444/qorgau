@@ -1,0 +1,169 @@
+import { GoogleGenAI } from '@google/genai'
+import { z } from 'zod'
+import { HttpError } from './http.js'
+import { parseSampleRate, pcmToWavBuffer } from './wav.js'
+
+const GEMINI_SUPPORTED_SCHEMA_KEYS = new Set([
+  '$id',
+  '$defs',
+  '$ref',
+  '$anchor',
+  'type',
+  'format',
+  'title',
+  'description',
+  'enum',
+  'items',
+  'prefixItems',
+  'minItems',
+  'maxItems',
+  'minimum',
+  'maximum',
+  'anyOf',
+  'oneOf',
+  'properties',
+  'additionalProperties',
+  'required',
+  'propertyOrdering',
+])
+
+export const LOCALE_NAMES = {
+  kk: 'Kazakh (Қазақ тілі)',
+  ru: 'Russian (Русский язык)',
+  en: 'English',
+}
+
+let cachedAi = null
+
+function getGeminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
+  if (!apiKey) {
+    throw new HttpError(
+      503,
+      'ai_not_configured',
+      'AI service is not configured yet (missing GEMINI_API_KEY environment variable).',
+    )
+  }
+  if (!cachedAi) {
+    cachedAi = new GoogleGenAI({ apiKey })
+  }
+  return cachedAi
+}
+
+export function getTextModel() {
+  return process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+}
+
+export function getTtsModel() {
+  return process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts'
+}
+
+function sanitizeJsonSchemaNode(node) {
+  if (Array.isArray(node)) {
+    return node.map(sanitizeJsonSchemaNode)
+  }
+  if (!node || typeof node !== 'object') {
+    return node
+  }
+
+  // Convert Draft 2020-12 `type: ["string", "null"]` to `anyOf` for universal Gemini compatibility.
+  if (Array.isArray(node.type)) {
+    const rest = { ...node }
+    delete rest.type
+    return {
+      anyOf: node.type.map((t) => sanitizeJsonSchemaNode(t === 'null' ? { type: 'null' } : { ...rest, type: t })),
+    }
+  }
+
+  const clean = {}
+  if ('const' in node && (typeof node.const === 'string' || typeof node.const === 'number')) {
+    clean.enum = [node.const]
+  }
+
+  for (const [key, val] of Object.entries(node)) {
+    if (!GEMINI_SUPPORTED_SCHEMA_KEYS.has(key)) continue
+    if (key === 'properties' && val && typeof val === 'object') {
+      const cleanProps = {}
+      for (const [propName, propSchema] of Object.entries(val)) {
+        cleanProps[propName] = sanitizeJsonSchemaNode(propSchema)
+      }
+      clean.properties = cleanProps
+    } else {
+      clean[key] = sanitizeJsonSchemaNode(val)
+    }
+  }
+  return clean
+}
+
+/** Converts a Zod v4 schema into a Gemini-compatible JSON Schema object. */
+export function toGeminiJsonSchema(zodSchema) {
+  return sanitizeJsonSchemaNode(z.toJSONSchema(zodSchema))
+}
+
+/**
+ * Calls Gemini with strict JSON Schema output and validates the result with Zod.
+ */
+export async function generateStructured({
+  systemInstruction,
+  contents,
+  zodSchema,
+  jsonSchema,
+  temperature = 0.4,
+}) {
+  const ai = getGeminiClient()
+  const response = await ai.models.generateContent({
+    model: getTextModel(),
+    contents,
+    config: {
+      systemInstruction,
+      temperature,
+      responseMimeType: 'application/json',
+      responseJsonSchema: jsonSchema ?? toGeminiJsonSchema(zodSchema),
+    },
+  })
+
+  const rawText = response?.text
+  if (!rawText) {
+    throw new HttpError(502, 'ai_empty_response', 'Gemini returned an empty response')
+  }
+
+  let parsed
+  try {
+    parsed = JSON.parse(rawText)
+  } catch {
+    throw new HttpError(502, 'ai_invalid_json', 'Gemini returned malformed JSON')
+  }
+
+  return zodSchema.parse(parsed)
+}
+
+/**
+ * Generates neural speech audio as a standard RIFF/WAVE Buffer via Gemini TTS.
+ */
+export async function synthesizeWav({ text, voiceName = 'Charon' }) {
+  const ai = getGeminiClient()
+  const response = await ai.models.generateContent({
+    model: getTtsModel(),
+    contents: [{ role: 'user', parts: [{ text }] }],
+    config: {
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: {
+            voiceName,
+          },
+        },
+      },
+    },
+  })
+
+  const parts = response?.candidates?.[0]?.content?.parts ?? []
+  const inlineData = parts.find((part) => part?.inlineData?.data)?.inlineData
+
+  if (!inlineData?.data) {
+    throw new HttpError(502, 'tts_empty_audio', 'Gemini TTS returned no audio data')
+  }
+
+  const sampleRate = parseSampleRate(inlineData.mimeType)
+  return pcmToWavBuffer(inlineData.data, { sampleRate })
+}

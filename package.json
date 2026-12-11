@@ -15,6 +15,7 @@
     "db:seed": "node --env-file=.env.local scripts/seed-scenarios.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
