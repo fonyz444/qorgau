@@ -34,8 +34,9 @@ export const LOCALE_NAMES = {
 }
 
 let cachedAi = null
+let cachedBetaAi = null
 
-function getGeminiClient() {
+function resolveApiKey() {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
   if (!apiKey) {
     throw new HttpError(
@@ -44,10 +45,21 @@ function getGeminiClient() {
       'AI service is not configured yet (missing GEMINI_API_KEY environment variable).',
     )
   }
+  return apiKey
+}
+
+function getGeminiClient() {
   if (!cachedAi) {
-    cachedAi = new GoogleGenAI({ apiKey })
+    cachedAi = new GoogleGenAI({ apiKey: resolveApiKey() })
   }
   return cachedAi
+}
+
+function getGeminiBetaClient() {
+  if (!cachedBetaAi) {
+    cachedBetaAi = new GoogleGenAI({ apiKey: resolveApiKey(), apiVersion: 'v1beta' })
+  }
+  return cachedBetaAi
 }
 
 const RETRYABLE_MODEL_STATUSES = new Set([404, 429, 500, 502, 503, 504])
@@ -70,9 +82,13 @@ export function getTextModelCandidates() {
 export function getTtsModelCandidates() {
   return [
     ...new Set(
-      [process.env.GEMINI_TTS_MODEL, 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'].filter(
-        Boolean,
-      ),
+      [
+        process.env.GEMINI_TTS_MODEL,
+        'gemini-2.5-flash-preview-tts',
+        'gemini-3.1-flash-tts-preview',
+        'gemini-3.8-flash-tts',
+        'gemini-3.8-flash-lite-tts',
+      ].filter(Boolean),
     ),
   ]
 }
@@ -183,7 +199,7 @@ export async function generateStructured({
  * Generates neural speech audio as a standard RIFF/WAVE Buffer via Gemini TTS.
  */
 export async function synthesizeWav({ text, voiceName = 'Charon' }) {
-  const ai = getGeminiClient()
+  const ai = getGeminiBetaClient()
   const models = getTtsModelCandidates()
 
   let lastErr = null
