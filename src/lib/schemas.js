@@ -125,7 +125,7 @@ export const ImportProgressEntrySchema = z.object({
 })
 
 export const ImportProgressRequestSchema = z.object({
-  entries: z.record(ActiveSimulationIdSchema, ImportProgressEntrySchema),
+  entries: z.partialRecord(ActiveSimulationIdSchema, ImportProgressEntrySchema),
 })
 
 export const ProfileUpdateSchema = z

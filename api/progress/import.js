@@ -16,7 +16,7 @@ export async function POST(request) {
     const rowsToInsert = []
     for (const [simulationId, entry] of Object.entries(body.entries)) {
       // Never overwrite existing cloud progress with unverified guest data.
-      if (existing.progress[simulationId]) continue
+      if (!entry || existing.progress[simulationId]) continue
 
       const maxScore = Math.min(MAX_SIMULATION_SCORE, Math.max(10, entry.maxScore))
       const score = Math.min(maxScore, Math.max(0, entry.score))
