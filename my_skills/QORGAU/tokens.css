@@ -1,0 +1,175 @@
+/* QORGAU — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --canvas: #000000; /* True black. Default slide and page background. Never near-black. */
+  --surface-card: #0a0a0c; /* Inset cards one step above canvas: stat, evidence and persona cards, scenario phones. */
+  --surface-elevated: #101012; /* Second step: featured card, chat bubbles, ghost buttons, table header rows. */
+  --surface-deep: #06060a; /* Recessed wells, cooler and darker than canvas: product browser frames, code and data wells. */
+  --primary: #fcfdff; /* The brand colour. Primary button fill, the featured card's top edge, evidence marker squares. At most one solid white surface per slide. */
+  --primary-on: #000000; /* Text and icons on a primary or signal fill (20.6:1 on primary, 6.3:1 on signal). */
+  --surface-light: #f1f7fe; /* Pressed state of the primary button; the rare light inset (a white SMS or email card shown as a print inset). */
+  --hairline: rgba(255, 255, 255, 0.06); /* Soft 1px dividers between rows, grid lines behind content. Decorative. */
+  --hairline-strong: rgba(255, 255, 255, 0.14); /* Structural 1px border on cards, phones, wells and inputs. Replaces shadows. Decorative; meaningful control edges use mute. */
+  --divider-soft: rgba(255, 255, 255, 0.04); /* Lowest-contrast dividers between footer columns. */
+  --ink: #fcfdff; /* Headlines, statistics and key text on canvas (20.6:1), surface-card (19.4:1) and surface-elevated (18.7:1). */
+  --body: rgba(252, 253, 255, 0.86); /* Long-form body and statements on canvas and cards (about 14.9:1). */
+  --charcoal: rgba(252, 253, 255, 0.7); /* Captions and secondary labels on canvas and cards (about 9.8:1). */
+  --mute: #a1a4a5; /* Supporting text, mono tags, citations, inactive labels and meaningful control borders on canvas (8.4:1) and surface-elevated (7.6:1). */
+  --ash: #888e90; /* Tertiary text and footer copy on canvas (6.3:1) and surface-elevated (5.7:1). */
+  --stone: #464a4d; /* Disabled foreground and redaction bars only. Fails text contrast (2.4:1): never for readable copy. */
+  --signal: #e5636a; /* Muted red. The only signal colour: scam, threat and suspicious marks, threat statistics. Text-safe on canvas (6.3:1), surface-card (6.0:1), surface-elevated (5.7:1). Always with a word or warning icon. */
+  --signal-tint: rgba(229, 99, 106, 0.14); /* Wash behind a suspicious phrase or threat chip. Text on it stays ink or signal. */
+  --ink-tint: rgba(252, 253, 255, 0.08); /* Wash behind a selected option, verified answer or highlighted clue. Text on it stays ink. */
+  --glow-ink: rgba(252, 253, 255, 0.10); /* Atmospheric radial wash anchored at the top of an opening section (cover, closing). Never a solid fill; one glow per slide. */
+  --glow-signal: rgba(229, 99, 106, 0.22); /* Atmospheric red wash for a threat section opener (hook, threat anatomy). Never a solid fill; one glow per slide. */
+  --on-light: #000000; /* Text inside light insets on surface-light. */
+  --on-light-mute: rgba(0, 0, 51, 0.7); /* Secondary text inside light insets. */
+}
+:root {
+  --space-2xs: 2px; /* Hairline offsets. */
+  --space-xs: 4px; /* Gap inside tags and pills. */
+  --space-sm: 8px; /* Icon-to-label gap; button vertical padding. */
+  --space-md: 12px; /* Chip padding; tight stacks. */
+  --space-lg: 16px; /* Button horizontal padding; gaps inside bubbles and small cards. */
+  --space-xl: 24px; /* Gap between a statistic and its caption; well padding in mockups. */
+  --space-2xl: 32px; /* Card padding; grid gutter; gap between stacked cards. */
+  --space-3xl: 48px; /* Gap between title and content; large card padding on slides. */
+  --space-4xl: 64px; /* Separation between content zones. */
+  --space-section: 96px; /* Outer slide margin on all sides. */
+  --space-band: 128px; /* Extra breathing room above cover and closing headlines. */
+  --radius-none: 0px; /* Full-bleed zones, chart bars, redaction bars, evidence marker squares. */
+  --radius-xs: 4px; /* Inline tags and chips. */
+  --radius-sm: 6px; /* Tabs and mid-size chips. */
+  --radius-md: 8px; /* Buttons, inputs, quiz options. */
+  --radius-lg: 12px; /* Cards, wells, chat bubbles, browser frames. */
+  --radius-xl: 16px; /* Large panels. */
+  --radius-device: 32px; /* Smartphone frames in scenario mockups. */
+  --radius-full: 9999px; /* Pills, status dots, progress bars, timeline dots. */
+  --canvas-width: 1920px; /* Slide width (16:9). */
+  --canvas-height: 1080px; /* Slide height (16:9). */
+  --grid-columns: 12; /* Columns across the content area (1728px inside the 96px margins). */
+  --grid-gutter: 32px; /* Gap between columns. */
+  --footer-height: 48px; /* Source footer zone, 48px above the bottom edge. */
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-stat-hero: 400 160px/1 var(--font-display); /* Main statistic, one per slide. ink for findings, signal for threat figures. */
+  --text-headline-hero: 400 120px/1 var(--font-display); /* Cover and closing headlines (96–120px). One per deck section. */
+  --text-slide-title: 400 76px/1 var(--font-display); /* Slide titles. One line preferred, two at most. Never bold. */
+  --text-statement: 400 44px/1.2 var(--font-sans); /* Supporting statements and big-number captions. Max two sentences. */
+  --text-card-title: 500 36px/1.3 var(--font-sans); /* Card titles and step names on slides. */
+  --text-support: 400 32px/1.5 var(--font-sans); /* Secondary lines and card body on slides, in body or charcoal. */
+  --text-label: 500 26px/1.43 var(--font-sans); /* Labels, chart labels, persona fields. */
+  --text-mono-tag: 400 24px/1.4 var(--font-mono); /* Eyebrows, evidence IDs, SIMULATED SCENARIO and PRODUCT CONCEPT labels. Uppercase, in mute. */
+  --text-citation: 400 20px/1.5 var(--font-mono); /* Source footers in mute. Never below 18px on the 1920 canvas. */
+  --text-ui-display: 400 56px/1 var(--font-display); /* Page heroes inside the product. */
+  --text-ui-heading: 500 24px/1.5 var(--font-sans); /* Card and section titles inside product frames. */
+  --text-ui-body: 400 16px/1.5 var(--font-sans); /* Body copy inside product and scenario mockups. */
+  --text-ui-small: 400 14px/1.43 var(--font-sans); /* Captions and metadata in mockups. */
+  --text-ui-button: 500 14px/1.43 var(--font-sans); /* Every button label. */
+  --text-ui-code: 400 13px/1.6 var(--font-mono); /* URLs, phone numbers and timestamps inside mockups. */
+}
+.stat-hero {
+  font-family: var(--font-display);
+  font-size: 160px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.headline-hero {
+  font-family: var(--font-display);
+  font-size: 120px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 76px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.statement {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.support {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.43;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.mono-tag {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.citation {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.ui-display {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.ui-heading {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+.ui-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui-button {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ui-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}

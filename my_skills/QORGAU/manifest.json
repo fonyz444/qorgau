@@ -1,0 +1,81 @@
+{
+  "manifestVersion": 3,
+  "name": "QORGAU",
+  "namespace": "Qorgau",
+  "files": [
+    "components/BarChart/README.md",
+    "components/Comparison/README.md",
+    "components/EvidenceCard/README.md",
+    "components/ForensicMarks/README.md",
+    "components/ProductFrame/README.md",
+    "components/ScenarioMockup/README.md",
+    "components/SlideTemplates/README.md",
+    "components/SourceFooter/README.md",
+    "components/StatCard/README.md",
+    "components/ThreatIndicator/README.md",
+    "components/Timeline/README.md",
+    "components/bundle.css",
+    "reference-sheet.md",
+    "slide-templates.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "BarChart",
+      "group": "Data",
+      "summary": "A minimal horizontal bar chart for comparing a few categories."
+    },
+    {
+      "name": "Comparison",
+      "group": "Data",
+      "summary": "A side-by-side comparison: traditional vs interactive, suspicious vs legitimate, before vs after."
+    },
+    {
+      "name": "EvidenceCard",
+      "group": "Data",
+      "summary": "A hairline-bordered card holding one key finding, a mono evidence ID and its source."
+    },
+    {
+      "name": "ForensicMarks",
+      "group": "Graphic language",
+      "summary": "The investigative graphic vocabulary: crosshairs, corner brackets, numbered evidence markers, dashed connectors, redaction bars, mono metadata, a faint grid an…"
+    },
+    {
+      "name": "ProductFrame",
+      "group": "Mockups",
+      "summary": "A browser frame showing a QORGAU product screen: modules, quiz, feedback and progress."
+    },
+    {
+      "name": "ScenarioMockup",
+      "group": "Mockups",
+      "summary": "A fictional smartphone conversation (SMS or messenger) showing a scam as the audience would meet it."
+    },
+    {
+      "name": "SlideTemplates",
+      "group": "Slides",
+      "summary": "Four example slides built from the system: Cinematic Cover, The Hook, Hero Statistic and Digital Threat Anatomy."
+    },
+    {
+      "name": "SourceFooter",
+      "group": "Data",
+      "summary": "The citation line at the bottom of every slide that shows data."
+    },
+    {
+      "name": "StatCard",
+      "group": "Data",
+      "summary": "A large serif statistic with a short caption, source and reporting period: the hero of a data slide."
+    },
+    {
+      "name": "ThreatIndicator",
+      "group": "Status",
+      "summary": "Status pills and inline highlights for suspicious, verified and clue states."
+    },
+    {
+      "name": "Timeline",
+      "group": "Data",
+      "summary": "A minimal horizontal timeline of four to six milestones on a single hairline."
+    }
+  ],
+  "assetGroups": []
+}

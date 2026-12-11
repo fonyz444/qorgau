@@ -1,0 +1,36 @@
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import Header from './Header.jsx'
+import { t } from '../i18n/index.js'
+
+export default function Layout() {
+  const { pathname } = useLocation()
+
+  // Start every new page at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  const isThreatView = pathname.startsWith('/simulations/')
+
+  return (
+    <div className={`flex min-h-screen flex-col bg-canvas ${isThreatView ? 'q-glow-signal' : 'q-glow-ink'}`}>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 font-medium text-primary-on focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+      >
+        {t('app.skipToContent')}
+      </a>
+      <Header />
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 focus:outline-none sm:px-6 sm:py-14">
+        <Outlet />
+      </main>
+      <footer className="border-t border-hairline-strong bg-canvas">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="font-mono text-xs uppercase tracking-[0.04em] text-mute">{t('app.footerTag')}</p>
+          <p className="text-sm text-ash">{t('app.footer')}</p>
+        </div>
+      </footer>
+    </div>
+  )
+}

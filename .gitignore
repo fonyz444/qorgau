@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+.vite
+.vercel
+.DS_Store
+npm-debug.log*
+
+.vercel
+.env*
+
+supabase/.temp
+supabase/.branches
+coverage

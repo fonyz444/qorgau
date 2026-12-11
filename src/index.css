@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts — Source Serif 4 (display), Inter (UI), IBM Plex Mono (forensic metadata) */
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* QORGAU Design System tokens (from my_skills/QORGAU/tokens.css + harmonized editorial sage green) */
+  --color-canvas: #000000;
+  --color-surface-card: #0a0a0c;
+  --color-surface-elevated: #101012;
+  --color-surface-deep: #06060a;
+  --color-surface-light: #f1f7fe;
+
+  --color-primary: #fcfdff;
+  --color-primary-on: #000000;
+
+  --color-ink: #fcfdff;
+  --color-body: rgba(252, 253, 255, 0.86);
+  --color-charcoal: rgba(252, 253, 255, 0.7);
+  --color-mute: #a1a4a5;
+  --color-ash: #888e90;
+  --color-stone: #464a4d;
+
+  --color-hairline: rgba(255, 255, 255, 0.06);
+  --color-hairline-strong: rgba(255, 255, 255, 0.14);
+  --color-divider-soft: rgba(255, 255, 255, 0.04);
+
+  --color-signal: #e5636a;
+  --color-signal-tint: rgba(229, 99, 106, 0.14);
+
+  --color-safe: #5bb98c;
+  --color-safe-tint: rgba(91, 185, 140, 0.14);
+
+  --color-ink-tint: rgba(252, 253, 255, 0.08);
+
+  --animate-fade-in: fade-in 0.3s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-canvas font-sans text-base leading-relaxed text-body antialiased sm:text-[17px];
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Forensic graphic motifs from QORGAU design kit */
+.q-grid-bg {
+  background-image:
+    linear-gradient(var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-hairline) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.q-glow-ink {
+  background-image: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(252, 253, 255, 0.1), transparent 72%);
+}
+
+.q-glow-signal {
+  background-image: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(229, 99, 106, 0.18), transparent 72%);
+}
+
+.q-sus {
+  background-color: var(--color-signal-tint);
+  color: var(--color-ink);
+  text-decoration: underline wavy var(--color-signal);
+  text-underline-offset: 5px;
+  padding: 0 4px;
+  border-radius: 3px;
+}

@@ -1,0 +1,887 @@
+[
+  {
+    "id": "phishing-kaspi-blocked-card",
+    "type": "phishing",
+    "title": "Your card has been blocked",
+    "sender": "Kaspi.kz",
+    "channel": "sms",
+    "message": "Kaspi.kz: Your Kaspi Gold card has been temporarily BLOCKED due to suspicious activity. To avoid permanent blocking, confirm your card details within 2 hours:",
+    "linkText": "kaspi-kz.secure-verify.net/unlock",
+    "options": [
+      {
+        "text": "Click the link",
+        "isCorrect": false,
+        "explanation": "The link leads to a look-alike site: the real address part is “secure-verify.net”, not your bank. Anything you type there (card number, CVV, SMS code) goes straight to the scammers. Banks never ask you to “confirm card details” through a link in an SMS."
+      },
+      {
+        "text": "Ignore it",
+        "isCorrect": false,
+        "explanation": "Ignoring the message keeps you safe, but the scammers will keep sending it to others. The best action is to report it, so the bank can warn customers and block the fake site. If you are worried about your card, check it yourself in the official app."
+      },
+      {
+        "text": "Report it to the bank or support",
+        "isCorrect": true,
+        "explanation": "Correct. A sender name like “Kaspi.kz” can be faked in SMS. Reporting the message through the official app or the number on your card helps the bank block the fake site and warn other customers. Check your card status only in the official app."
+      }
+    ],
+    "tips": [
+      "Banks never ask you to confirm card details through a link in an SMS.",
+      "SMS sender names can be faked; check your account only in the official app.",
+      "Report suspicious messages to your bank through the app or the number on your card."
+    ]
+  },
+  {
+    "id": "phishing-kazpost-customs-fee",
+    "type": "phishing",
+    "title": "A parcel is waiting for a customs fee",
+    "sender": "KAZPOST",
+    "channel": "sms",
+    "message": "Your parcel No. KZ481207736 is held at the Almaty sorting centre due to an unpaid customs fee of 350 ₸. Pay within 24 hours or the parcel will be returned to the sender:",
+    "linkText": "kazpost-delivery.pay-kz.online/fee",
+    "options": [
+      {
+        "text": "Ignore it",
+        "isCorrect": false,
+        "explanation": "Not clicking was safe, but reporting is better: the fake payment page will keep catching other people. If you really are expecting a parcel, check its tracking number yourself in the official Kazpost app or website."
+      },
+      {
+        "text": "Report it to the bank or support",
+        "isCorrect": true,
+        "explanation": "Correct. The small fee and the 24-hour deadline are bait: the “payment page” steals your card number and CVV, and the scammers then take much more than 350 ₸. Report the message to Kazpost support and track parcels only through official channels."
+      },
+      {
+        "text": "Click the link",
+        "isCorrect": false,
+        "explanation": "The domain “pay-kz.online” has nothing to do with Kazpost. A tiny fee is a classic trick: once you enter your card details to pay 350 ₸, the scammers can empty your account."
+      }
+    ],
+    "tips": [
+      "A small fee plus a short deadline is a classic parcel-scam trick.",
+      "Track parcels only by entering the tracking number in the official Kazpost app.",
+      "Never enter card details on a page you opened from an SMS link."
+    ]
+  },
+  {
+    "id": "phishing-egov-social-payment",
+    "type": "phishing",
+    "title": "An email about a social payment",
+    "sender": "eGov.kz <notification@egov-kz-support.com>",
+    "channel": "email",
+    "message": "Dear citizen,\n\nAccording to the Government programme, you are eligible for a one-time social payment of 85 000 ₸. To receive the money, log in with your IIN and eGov password and enter the bank card for the transfer.\n\nThe application closes TODAY at 23:59.\n\nRegards,\nEGov Support Service",
+    "linkText": "egov-kz-support.com/payment-claim",
+    "options": [
+      {
+        "text": "Report it to the bank or support",
+        "isCorrect": true,
+        "explanation": "Correct. The sender address ends in “egov-kz-support.com”, not an official government domain. Real social payments do not require your eGov password or card details by email. Report the email and check any benefits only by opening eGov yourself."
+      },
+      {
+        "text": "Click the link",
+        "isCorrect": false,
+        "explanation": "The link opens a copy of eGov that steals your IIN, password and card details. With access to your eGov account, scammers can even apply for online loans in your name."
+      },
+      {
+        "text": "Ignore it",
+        "isCorrect": false,
+        "explanation": "Staying away from the link was safe, but the email will keep reaching other people. Reporting it helps the support team warn citizens and block the fake site."
+      }
+    ],
+    "tips": [
+      "Look at the full sender address, not just the display name.",
+      "Government payments never require your eGov password or card CVV by email.",
+      "Open eGov by typing the address yourself or using the official app, never from an email link."
+    ]
+  },
+  {
+    "id": "fake-website-halyk-login",
+    "type": "fake-website",
+    "title": "Halyk Bank online banking login",
+    "url": "halyk-bank-secure.kz-login.net/auth",
+    "hasHttps": false,
+    "pageTitle": "Halyk Bank | Online Banking",
+    "elements": [
+      {
+        "id": "address-url",
+        "label": "Website address",
+        "content": "halyk-bank-secure.kz-login.net/auth",
+        "isSuspicious": true,
+        "explanation": "The real domain is the part just before the first “/”: here it is “kz-login.net”. The words “halyk-bank-secure” in front are just decoration that anyone can register."
+      },
+      {
+        "id": "address-https",
+        "label": "Connection security",
+        "content": "Not secure (no HTTPS)",
+        "isSuspicious": true,
+        "explanation": "A real online bank always uses HTTPS. “Not secure” means anything you type can be read in transit, and it is a strong sign the site is fake."
+      },
+      {
+        "id": "header-logo",
+        "label": "Bank logo and name",
+        "content": "Halyk Bank · Online Banking",
+        "isSuspicious": false,
+        "explanation": "Logos are easy to copy, so a familiar logo proves nothing. But it is not a warning sign on its own either."
+      },
+      {
+        "id": "notice-urgent",
+        "label": "Urgent warning banner",
+        "content": "ATTENTION! Your account will be BLOCKED in 30 minutes. Log in now to confirm your identity.",
+        "isSuspicious": true,
+        "explanation": "Threats and countdowns are designed to make you act before you think. Banks do not block accounts with a 30-minute ultimatum on a login page."
+      },
+      {
+        "id": "field-login",
+        "label": "Phone number and password fields",
+        "content": "Phone number\nPassword",
+        "isSuspicious": false,
+        "explanation": "A normal login form asks for a login and password, so this field alone is not a warning sign. The problem is where the form is hosted."
+      },
+      {
+        "id": "field-card",
+        "label": "Card details request",
+        "content": "Card number, expiry date and CVV code (for verification)",
+        "isSuspicious": true,
+        "explanation": "No bank asks for your full card number and CVV to log in. The CVV is only for paying for purchases, and the bank never needs it from you."
+      },
+      {
+        "id": "button-login",
+        "label": "Log in button",
+        "content": "Log in",
+        "isSuspicious": false,
+        "explanation": "An ordinary button. Buttons themselves are not a warning sign."
+      },
+      {
+        "id": "footer-licence",
+        "label": "Footer",
+        "content": "© Halyk Bank. Licensed by the financial market regulator of the Republic of Kazakhstan.",
+        "isSuspicious": false,
+        "explanation": "Fake sites often copy the real footer text, so it proves nothing. It is not a sign of fraud by itself."
+      }
+    ],
+    "tips": [
+      "Read the domain right before the first “/”, as that is the real owner of the site.",
+      "A bank login never asks for your card CVV.",
+      "Open online banking from the official app or a saved bookmark, never from a link."
+    ]
+  },
+  {
+    "id": "fake-website-egov-benefit",
+    "type": "fake-website",
+    "title": "eGov social payment page",
+    "url": "egov-kz.gov-pay.net/social-payment",
+    "hasHttps": true,
+    "pageTitle": "eGov | Social payment 2026",
+    "elements": [
+      {
+        "id": "address-url",
+        "label": "Website address",
+        "content": "egov-kz.gov-pay.net/social-payment",
+        "isSuspicious": true,
+        "explanation": "The real domain here is “gov-pay.net”. Kazakhstan's government services do not live on random “.net” domains; “egov-kz” at the start is just a disguise."
+      },
+      {
+        "id": "address-https",
+        "label": "Connection security",
+        "content": "Secure (padlock, HTTPS)",
+        "isSuspicious": false,
+        "explanation": "The padlock only means the connection is encrypted. Scammers get free HTTPS certificates too, so HTTPS is not a warning sign here, but it does not prove the site is real either."
+      },
+      {
+        "id": "header-logo",
+        "label": "eGov header",
+        "content": "eGov · Electronic Government of the Republic of Kazakhstan",
+        "isSuspicious": false,
+        "explanation": "The header is copied from the real portal. It looks official, but it is not a warning sign in itself."
+      },
+      {
+        "id": "text-spelling",
+        "label": "Programme headline",
+        "content": "Goverment social suport programme: recieve 85 000 ₸ for every citizen",
+        "isSuspicious": true,
+        "explanation": "“Goverment”, “suport”, “recieve”: official government pages are proofread. Spelling mistakes are a typical sign of a quickly made copy."
+      },
+      {
+        "id": "notice-countdown",
+        "label": "Countdown timer",
+        "content": "Offer expires in 23:59:41. Apply now or lose your payment!",
+        "isSuspicious": true,
+        "explanation": "Real state benefits do not disappear in 24 hours. A countdown is pressure meant to stop you from checking the information."
+      },
+      {
+        "id": "field-iin",
+        "label": "IIN field",
+        "content": "IIN (Individual Identification Number)",
+        "isSuspicious": false,
+        "explanation": "Government services do use your IIN, so this field alone is not suspicious. Just never enter it on a site you reached from a link."
+      },
+      {
+        "id": "field-card",
+        "label": "Card and CVV request",
+        "content": "Bank card number and CVV code to receive the payment",
+        "isSuspicious": true,
+        "explanation": "To receive money, nobody needs your CVV code. It is only needed to take money from your card."
+      },
+      {
+        "id": "footer-copyright",
+        "label": "Footer",
+        "content": "© 2026 Electronic Government of the Republic of Kazakhstan",
+        "isSuspicious": false,
+        "explanation": "Copied footer text is common on fake sites, but it is not a warning sign by itself."
+      }
+    ],
+    "tips": [
+      "HTTPS and a padlock do not prove a site is genuine.",
+      "Spelling mistakes on an “official” page are a red flag.",
+      "Receiving money never requires your card's CVV code."
+    ]
+  },
+  {
+    "id": "fake-website-kaspi-prize",
+    "type": "fake-website",
+    "title": "A Kaspi prize draw page",
+    "url": "kaspi-bonus-prize.shop/win",
+    "hasHttps": false,
+    "pageTitle": "Kaspi.kz | You are a winner!",
+    "elements": [
+      {
+        "id": "address-url",
+        "label": "Website address",
+        "content": "kaspi-bonus-prize.shop/win",
+        "isSuspicious": true,
+        "explanation": "“kaspi-bonus-prize.shop” is a separate domain that anyone could register. A bank's promotions are published on its own official site and app."
+      },
+      {
+        "id": "address-https",
+        "label": "Connection security",
+        "content": "Not secure (no HTTPS)",
+        "isSuspicious": true,
+        "explanation": "A page that asks for card details without HTTPS is unsafe. Any real payment page is encrypted."
+      },
+      {
+        "id": "header-logo",
+        "label": "Kaspi logo",
+        "content": "Kaspi.kz",
+        "isSuspicious": false,
+        "explanation": "The logo is copied. It is not a warning sign by itself, but it is not proof of anything either."
+      },
+      {
+        "id": "text-prize",
+        "label": "Prize announcement",
+        "content": "Congratulations! You are the 1 000 000th visitor and have won a new smartphone!",
+        "isSuspicious": true,
+        "explanation": "An unexpected prize you never entered is too good to be true. It is bait to make you hand over your details."
+      },
+      {
+        "id": "notice-urgent",
+        "label": "Limited-time warning",
+        "content": "Only 3 prizes left! Claim yours in the next 10 minutes.",
+        "isSuspicious": true,
+        "explanation": "Artificial scarcity and a short time limit are pressure tactics to stop you from thinking."
+      },
+      {
+        "id": "field-card",
+        "label": "Delivery fee payment form",
+        "content": "Pay the 1 990 ₸ delivery fee: card number, expiry date, CVV",
+        "isSuspicious": true,
+        "explanation": "A “free” prize that requires a fee and your full card details is a scam. Once they have the card data, they can take much more than 1 990 ₸."
+      },
+      {
+        "id": "button-claim",
+        "label": "Claim button",
+        "content": "Get you're prize now",
+        "isSuspicious": true,
+        "explanation": "“you're” instead of “your”: careless grammar on an official promotion is a warning sign."
+      },
+      {
+        "id": "footer-terms",
+        "label": "Footer",
+        "content": "Promotion terms and conditions · Privacy policy",
+        "isSuspicious": false,
+        "explanation": "Links to terms and a privacy policy are standard and copied easily. They are not a warning sign by themselves."
+      }
+    ],
+    "tips": [
+      "If you didn't enter a draw, you can't win it.",
+      "A prize that needs your card details or a fee is a scam.",
+      "Check promotions only in the bank's official app."
+    ]
+  },
+  {
+    "id": "scam-call-halyk-safe-account",
+    "type": "scam-call",
+    "title": "“Halyk Bank security service” calls",
+    "startNodeId": "start",
+    "nodes": [
+      {
+        "id": "start",
+        "scammerText": "Good afternoon, this is the Halyk Bank security service. Someone is trying to take out a loan of 1.5 million tenge in your name right now. To stop it, I need to verify your identity. Please tell me your card number.",
+        "replies": [
+          {
+            "text": "Okay, my card number is…",
+            "nextNodeId": "asked-code",
+            "isSafe": false,
+            "explanation": "Never share card details with someone who calls you. The real bank already has your data and never asks for it over the phone."
+          },
+          {
+            "text": "I'll hang up and call the bank myself using the number on the back of my card.",
+            "nextNodeId": "pressure",
+            "isSafe": true,
+            "explanation": "Exactly right. Ending the call and dialling the official number yourself is the best defence against fake “security services”."
+          },
+          {
+            "text": "What's your name and employee ID?",
+            "nextNodeId": "fake-id",
+            "isSafe": false,
+            "explanation": "Asking questions keeps you on the line. Scammers have ready answers, fake names and fake IDs. The safest move is to end the call."
+          }
+        ]
+      },
+      {
+        "id": "asked-code",
+        "scammerText": "Thank you. The loan application is paused, but your money is still at risk. I'm sending you an SMS code. Read it to me to cancel the application.",
+        "replies": [
+          {
+            "text": "The code is 4 8 2 1…",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "SMS codes confirm operations in your account. Whoever has the code can log in or approve a transfer, and that includes a scammer."
+          },
+          {
+            "text": "I won't share any codes. I'm ending this call.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Good recovery. Even after a mistake, refusing to share the code stops the scam. Now call your bank to block the card."
+          },
+          {
+            "text": "Wait, let me check the banking app first.",
+            "nextNodeId": "safe-account",
+            "isSafe": false,
+            "explanation": "Checking is a good instinct, but you're still on the line with the scammer, who will use the pause to pressure you."
+          }
+        ]
+      },
+      {
+        "id": "pressure",
+        "scammerText": "If you hang up, the loan will be approved and you'll have to pay it back! Stay on the line, I'll transfer you to the police department right now.",
+        "replies": [
+          {
+            "text": "All right, I'll stay on the line.",
+            "nextNodeId": "safe-account",
+            "isSafe": false,
+            "explanation": "Fear is the scammer's main tool. A real bank will never forbid you from hanging up."
+          },
+          {
+            "text": "No. I'm hanging up and calling the bank's official number.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Perfect. Pressure and threats are a sign of fraud. Hang up and call the bank yourself."
+          },
+          {
+            "text": "Fine, put the police officer on.",
+            "nextNodeId": "fake-police",
+            "isSafe": false,
+            "explanation": "The “police officer” is part of the same scam. Being transferred between “departments” is a common trick to seem more convincing."
+          }
+        ]
+      },
+      {
+        "id": "fake-id",
+        "scammerText": "I'm senior specialist Aidos Nurlanov, employee ID 4471. The application was submitted at a branch in Shymkent a minute ago. Every second counts, so confirm the SMS code we've just sent you so I can block it.",
+        "replies": [
+          {
+            "text": "Okay, the code is…",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "A name and an ID number prove nothing. Anyone can make them up. Never read out SMS codes."
+          },
+          {
+            "text": "I'll check everything myself in the official app and call the bank directly.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. Verify through channels you choose yourself, never through the person who called you."
+          },
+          {
+            "text": "Let me think about it for a moment…",
+            "nextNodeId": "safe-account",
+            "isSafe": false,
+            "explanation": "While you hesitate on the line, the scammer increases the pressure. Thinking is good, but do it after you hang up."
+          }
+        ]
+      },
+      {
+        "id": "safe-account",
+        "scammerText": "There's no time! Your savings are in danger. Transfer all your money to a protected “safe account” right now, and I'll give you the details. Don't tell anyone at the bank branch; the fraud may involve their staff.",
+        "replies": [
+          {
+            "text": "Okay, give me the account details.",
+            "nextNodeId": "scammed-transfer",
+            "isSafe": false,
+            "explanation": "There is no such thing as a “safe account”. Any account a caller gives you belongs to the scammers."
+          },
+          {
+            "text": "Banks never ask to move money to a “safe account”. I'm hanging up.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Exactly. “Safe account” is the classic phrase of phone fraud. Hang up and call your bank."
+          },
+          {
+            "text": "I'll transfer only part of it, just in case.",
+            "nextNodeId": "scammed-transfer",
+            "isSafe": false,
+            "explanation": "Any amount sent to a caller's account is lost. Transfers like this are very hard to get back."
+          }
+        ]
+      },
+      {
+        "id": "fake-police",
+        "scammerText": "This is Captain Serikbayev, financial police. We are investigating bank employees involved in fraud. To protect your money, transfer it to a reserve account at the National Bank. This is a secret investigation, so don't tell anyone.",
+        "replies": [
+          {
+            "text": "I understand. What account should I use?",
+            "nextNodeId": "scammed-transfer",
+            "isSafe": false,
+            "explanation": "The police never ask citizens to move money, and the National Bank does not keep personal “reserve accounts”."
+          },
+          {
+            "text": "The police never ask you to move money. I'm ending the call and contacting the police myself.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. Hang up and dial the police number yourself if you want to check. Never stay on a line they transferred you to."
+          },
+          {
+            "text": "I'll withdraw cash and give it to your courier.",
+            "nextNodeId": "scammed-transfer",
+            "isSafe": false,
+            "explanation": "Handing cash to a “courier” is the same scam in another form. The money is gone for good."
+          }
+        ]
+      },
+      {
+        "id": "safe-end",
+        "scammerText": "You ended the call. When you phoned the bank using the number on your card, they confirmed there was no loan application and no problem with your account.",
+        "replies": [],
+        "outcome": "safe"
+      },
+      {
+        "id": "scammed-code",
+        "scammerText": "The caller thanks you and hangs up. Ten minutes later, your banking app shows a new online loan and a transfer of 750 000 ₸ to an unknown card.",
+        "replies": [],
+        "outcome": "scammed"
+      },
+      {
+        "id": "scammed-transfer",
+        "scammerText": "You follow the instructions. The “safe account” belongs to the scammers, and after the transfer the phone number no longer answers.",
+        "replies": [],
+        "outcome": "scammed"
+      }
+    ],
+    "tips": [
+      "Banks never ask for card numbers, CVV or SMS codes over the phone.",
+      "There is no such thing as a “safe account”; hang up immediately.",
+      "Call the bank yourself using the number on the back of your card."
+    ]
+  },
+  {
+    "id": "scam-call-beeline-sim-renewal",
+    "type": "scam-call",
+    "title": "A “Beeline operator” about your SIM contract",
+    "startNodeId": "start",
+    "nodes": [
+      {
+        "id": "start",
+        "scammerText": "Hello! This is Beeline customer service. Your SIM card contract expires today and your number will be disconnected. I can renew it for free right now. I'll just send you a confirmation code by SMS.",
+        "replies": [
+          {
+            "text": "Sure, go ahead and send it.",
+            "nextNodeId": "code-sent",
+            "isSafe": false,
+            "explanation": "Agreeing to receive a code “for the operator” is the first step of the scam. The code is usually for your bank or eGov account."
+          },
+          {
+            "text": "Operators don't renew SIM cards over the phone. I'll visit an official Beeline store.",
+            "nextNodeId": "store-pushback",
+            "isSafe": true,
+            "explanation": "Right. SIM contracts don't “expire” like this, and any real changes are made in official stores or the official app."
+          },
+          {
+            "text": "Why would my number be disconnected? I've had it for 10 years.",
+            "nextNodeId": "new-law",
+            "isSafe": false,
+            "explanation": "Arguing keeps you on the line, and the scammer has a prepared story. It's safer to end the call."
+          }
+        ]
+      },
+      {
+        "id": "code-sent",
+        "scammerText": "I've sent the code. Please read the 6 digits to me. (Your SMS says: “Code 538204 to log in to eGov. Do not share it with anyone.”)",
+        "replies": [
+          {
+            "text": "It's 5 3 8 2 0 4.",
+            "nextNodeId": "scammed-egov",
+            "isSafe": false,
+            "explanation": "The SMS itself said the code was for eGov and must not be shared. The caller now has access to your government services account."
+          },
+          {
+            "text": "This SMS says it's an eGov login code and not to share it. I'm hanging up.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Excellent. Always read what the code is for. A mobile operator never needs your eGov or bank code."
+          },
+          {
+            "text": "Can you call me back later?",
+            "nextNodeId": "urgent-code",
+            "isSafe": false,
+            "explanation": "Postponing doesn't end the scam; the caller will just push harder. Hang up and contact the operator yourself."
+          }
+        ]
+      },
+      {
+        "id": "store-pushback",
+        "scammerText": "There's no need to go anywhere, the stores are overloaded today. I'll do everything in two minutes, just tell me the code that comes to your phone.",
+        "replies": [
+          {
+            "text": "Okay, that saves me time. Send it.",
+            "nextNodeId": "knows-iin",
+            "isSafe": false,
+            "explanation": "Convenience is the bait. A two-minute shortcut can cost you access to your accounts."
+          },
+          {
+            "text": "No, thank you. I'll check my contract in the official Beeline app. Goodbye.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. Check information only through official channels you open yourself."
+          },
+          {
+            "text": "Prove you're from Beeline first. What's my IIN?",
+            "nextNodeId": "knows-iin",
+            "isSafe": false,
+            "explanation": "Scammers often have personal data from leaked databases. Knowing your IIN or name proves nothing."
+          }
+        ]
+      },
+      {
+        "id": "new-law",
+        "scammerText": "It's a new rule: all numbers without remote biometric verification are being disconnected. I just need the code from the SMS to verify you remotely.",
+        "replies": [
+          {
+            "text": "All right, what do I need to do?",
+            "nextNodeId": "knows-iin",
+            "isSafe": false,
+            "explanation": "“New law” stories are made up to sound official. Real rule changes are announced publicly, not in surprise calls."
+          },
+          {
+            "text": "I'll check this news on official sources and call the operator's official number myself.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Perfect. You decide how to check, not the caller."
+          },
+          {
+            "text": "Can't you verify me with my IIN instead of a code?",
+            "nextNodeId": "knows-iin",
+            "isSafe": false,
+            "explanation": "Offering personal data to a caller is risky. Never share your IIN, codes or passwords on an incoming call."
+          }
+        ]
+      },
+      {
+        "id": "urgent-code",
+        "scammerText": "I can't call back, the number will be blocked within an hour and you'll lose all the bank accounts linked to it. It's just a code, it takes ten seconds!",
+        "replies": [
+          {
+            "text": "Okay, here's the code…",
+            "nextNodeId": "scammed-egov",
+            "isSafe": false,
+            "explanation": "Urgency is a manipulation tactic. A code given under pressure is still a code given to a scammer."
+          },
+          {
+            "text": "I'm hanging up and calling the operator's official short number.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. Calling the official number yourself is always safe."
+          },
+          {
+            "text": "Send me a link instead and I'll renew it online.",
+            "nextNodeId": "scammed-link",
+            "isSafe": false,
+            "explanation": "A link from a scammer leads to a phishing page that steals your data or installs malware."
+          }
+        ]
+      },
+      {
+        "id": "knows-iin",
+        "scammerText": "Your IIN starts with 85… You see, I'm really from Beeline. I've just sent the code, please read it to me.",
+        "replies": [
+          {
+            "text": "Okay, I believe you. The code is…",
+            "nextNodeId": "scammed-egov",
+            "isSafe": false,
+            "explanation": "Knowing part of your IIN doesn't make the caller genuine. The code was for your eGov account."
+          },
+          {
+            "text": "Knowing my IIN proves nothing. I'm ending this call.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Exactly. Personal data leaks are common; never treat it as proof of identity."
+          },
+          {
+            "text": "I'll tell you only the first three digits.",
+            "nextNodeId": "scammed-egov",
+            "isSafe": false,
+            "explanation": "Even part of a code helps scammers, and they will keep pushing for the rest. Share none of it."
+          }
+        ]
+      },
+      {
+        "id": "safe-end",
+        "scammerText": "You ended the call. In the official app you see that your SIM card is active and nothing needs renewing.",
+        "replies": [],
+        "outcome": "safe"
+      },
+      {
+        "id": "scammed-egov",
+        "scammerText": "The code was for logging in to your eGov account. Within an hour, scammers use it to apply for online loans in your name.",
+        "replies": [],
+        "outcome": "scammed"
+      },
+      {
+        "id": "scammed-link",
+        "scammerText": "The link opens a fake “renewal” page that asks for your card details. After you pay a “renewal fee”, money starts disappearing from your card.",
+        "replies": [],
+        "outcome": "scammed"
+      }
+    ],
+    "tips": [
+      "Read what an SMS code is for before doing anything with it.",
+      "Mobile operators never need your bank or eGov codes.",
+      "Knowing your name or IIN doesn't prove a caller is genuine."
+    ]
+  },
+  {
+    "id": "scam-call-kazpost-courier",
+    "type": "scam-call",
+    "title": "A “Kazpost courier” about a parcel",
+    "startNodeId": "start",
+    "nodes": [
+      {
+        "id": "start",
+        "scammerText": "Hello! Kazpost courier service. A parcel in your name has arrived in Almaty, but the address is incomplete. I'll send you a link on WhatsApp to confirm the address and pay 500 ₸ for delivery, okay?",
+        "replies": [
+          {
+            "text": "Okay, send the link.",
+            "nextNodeId": "link-sent",
+            "isSafe": false,
+            "explanation": "Payment links from unknown callers usually lead to fake payment pages that steal card details."
+          },
+          {
+            "text": "I'm not expecting anything. I'll check myself in the official Kazpost app.",
+            "nextNodeId": "parcel-pressure",
+            "isSafe": true,
+            "explanation": "Right. Real parcels can be tracked in the official app. You don't need a link from a caller."
+          },
+          {
+            "text": "Can I just tell you my address and pay the courier in cash?",
+            "nextNodeId": "address-code",
+            "isSafe": false,
+            "explanation": "Giving your details to an unknown caller is risky, and the scammer will still steer you towards paying online."
+          }
+        ]
+      },
+      {
+        "id": "link-sent",
+        "scammerText": "Sent. Open the link and enter your card number, expiry date and the 3-digit code on the back to pay 500 ₸.",
+        "replies": [
+          {
+            "text": "Done, I've entered my card details.",
+            "nextNodeId": "scammed-card",
+            "isSafe": false,
+            "explanation": "With your card number, expiry date and CVV, scammers can make purchases and transfers from your card."
+          },
+          {
+            "text": "This link isn't an official Kazpost address. I'm closing it and hanging up.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Good catch. Checking the address before entering anything protects you, even after you've opened a link."
+          },
+          {
+            "text": "The payment didn't go through. What now?",
+            "nextNodeId": "fake-bank",
+            "isSafe": false,
+            "explanation": "If you tried to pay, your details may already be stolen. Block your card in the bank app right away."
+          }
+        ]
+      },
+      {
+        "id": "parcel-pressure",
+        "scammerText": "The parcel is valuable and will be sent back today! The app doesn't show it yet. Just confirm quickly through my link.",
+        "replies": [
+          {
+            "text": "Fine, send it.",
+            "nextNodeId": "card-form",
+            "isSafe": false,
+            "explanation": "Giving in to pressure is exactly what the scammer wants. A real parcel won't vanish because you checked first."
+          },
+          {
+            "text": "If the parcel is real, it will appear in the official app. Goodbye.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Perfect. Official channels are the only reliable way to confirm a delivery."
+          },
+          {
+            "text": "Who is the sender?",
+            "nextNodeId": "vague-sender",
+            "isSafe": false,
+            "explanation": "Asking questions keeps you on the line. The scammer will invent an answer or dodge it."
+          }
+        ]
+      },
+      {
+        "id": "address-code",
+        "scammerText": "Couriers can't accept cash anymore. But I can confirm your address with an SMS code. I'm sending it now, read it to me.",
+        "replies": [
+          {
+            "text": "Here's the code…",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "No courier needs an SMS code to confirm an address. The code unlocks one of your accounts."
+          },
+          {
+            "text": "A courier doesn't need SMS codes. I'm hanging up.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. Codes are for you only. Nobody else has a legitimate reason to ask for them."
+          },
+          {
+            "text": "Why do you need a code for an address?",
+            "nextNodeId": "rush-code",
+            "isSafe": false,
+            "explanation": "A reasonable question, but the right move is to end the call, not to wait for another made-up explanation."
+          }
+        ]
+      },
+      {
+        "id": "fake-bank",
+        "scammerText": "That happens. A Halyk Bank security officer will call you in a minute to unblock the payment. Just tell him the SMS code you receive.",
+        "replies": [
+          {
+            "text": "Okay, I'll wait for his call.",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "The “bank officer” is part of the same scheme. Couriers and banks don't work together like this."
+          },
+          {
+            "text": "Couriers don't involve bank security. I'm blocking my card in the bank app and hanging up.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Excellent. Blocking the card quickly limits the damage after card details may have leaked."
+          },
+          {
+            "text": "Can I just give you the code instead?",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "Never share SMS codes with anyone, no matter who asks."
+          }
+        ]
+      },
+      {
+        "id": "card-form",
+        "scammerText": "Sent. Enter your card number, expiry date and CVV to pay the 500 ₸ delivery fee.",
+        "replies": [
+          {
+            "text": "Okay, entering my card details.",
+            "nextNodeId": "scammed-card",
+            "isSafe": false,
+            "explanation": "The payment page is fake. Your full card details now belong to the scammers."
+          },
+          {
+            "text": "I've changed my mind. I'm not entering anything. Goodbye.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Good decision. It's never too late to stop before entering your details."
+          },
+          {
+            "text": "I'll enter only the card number, not the CVV.",
+            "nextNodeId": "scammed-card",
+            "isSafe": false,
+            "explanation": "Partial card data is still valuable to scammers, and they will keep pushing for the rest."
+          }
+        ]
+      },
+      {
+        "id": "vague-sender",
+        "scammerText": "It's from an online store, I can't say more for privacy reasons. Look, it's just 500 ₸. Do you want your parcel or not?",
+        "replies": [
+          {
+            "text": "Okay, I'll pay.",
+            "nextNodeId": "scammed-card",
+            "isSafe": false,
+            "explanation": "A vague answer and pressure are warning signs. A small fee is how scammers get your card details."
+          },
+          {
+            "text": "I'll wait for an official Kazpost notification. Goodbye.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Correct. If the parcel exists, Kazpost will notify you through official channels."
+          },
+          {
+            "text": "Can I transfer the 500 ₸ to your Kaspi number instead?",
+            "nextNodeId": "scammed-transfer",
+            "isSafe": false,
+            "explanation": "Transfers to a private person's number are almost impossible to reverse, and the parcel never existed."
+          }
+        ]
+      },
+      {
+        "id": "rush-code",
+        "scammerText": "It's Kazpost's new security system. Please hurry, I have forty more deliveries today. Just read me the code.",
+        "replies": [
+          {
+            "text": "Fine, here it is…",
+            "nextNodeId": "scammed-code",
+            "isSafe": false,
+            "explanation": "“New security system” is an invented excuse. The code gives access to your account."
+          },
+          {
+            "text": "No. I'll contact Kazpost myself through the official app.",
+            "nextNodeId": "safe-end",
+            "isSafe": true,
+            "explanation": "Exactly. Contact organisations yourself, using channels you trust."
+          },
+          {
+            "text": "Send me a link instead, I'll confirm there.",
+            "nextNodeId": "scammed-card",
+            "isSafe": false,
+            "explanation": "The link would lead to a fake page that collects your card details."
+          }
+        ]
+      },
+      {
+        "id": "safe-end",
+        "scammerText": "You ended the call. The official Kazpost app shows no parcels in your name. The “courier” was a scammer.",
+        "replies": [],
+        "outcome": "safe"
+      },
+      {
+        "id": "scammed-card",
+        "scammerText": "Instead of 500 ₸, 180 000 ₸ is charged to your card in several online purchases. The “courier” no longer answers.",
+        "replies": [],
+        "outcome": "scammed"
+      },
+      {
+        "id": "scammed-code",
+        "scammerText": "The code was a login confirmation for your banking app. The scammers log in and transfer your savings to another card.",
+        "replies": [],
+        "outcome": "scammed"
+      },
+      {
+        "id": "scammed-transfer",
+        "scammerText": "You send the money and the number is immediately blocked. There was no parcel, and the transfer can't be reversed.",
+        "replies": [],
+        "outcome": "scammed"
+      }
+    ],
+    "tips": [
+      "Track parcels only in the official Kazpost app, not through callers' links.",
+      "No courier ever needs an SMS code or your card's CVV.",
+      "If you entered card details on a suspicious page, block the card right away."
+    ]
+  }
+]
