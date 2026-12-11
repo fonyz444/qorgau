@@ -11,13 +11,16 @@ const en = {
     wordmark: 'QORGAU',
     cityTag: 'ALMATY · KZ',
     tagline: 'Train to Spot the Scam',
+    pageTitle: 'QORGAU — Train to Spot the Scam',
     skipToContent: 'Skip to main content',
-    footerTag: 'QORGAU · EDUCATIONAL PROTOTYPE',
+    footerTag: 'QORGAU · EDUCATIONAL PLATFORM',
     footer: 'All banks, phone numbers and links shown in these simulations are fictional examples.',
+    privacyLink: 'Privacy Policy',
   },
 
   nav: {
     label: 'Main navigation',
+    languageLabel: 'Interface language',
     home: 'Home',
     simulations: 'Simulations',
     progress: 'Progress',
@@ -226,7 +229,7 @@ const en = {
     localeKk: 'Қазақша (KK)',
     localeRu: 'Русский (RU)',
     localeEn: 'English (EN)',
-    localeHint: 'Full Kazakh and Russian interface translations are coming in the next update.',
+    localeHint: 'Your selected language is synced across all devices.',
     saveButton: 'Save changes',
     saving: 'Saving…',
     savedNotice: 'Profile updated.',
@@ -241,6 +244,26 @@ const en = {
     synced: 'Synced to your account',
     syncError: 'Could not reach the server. Your latest score is saved locally and will sync later.',
     importedNotice: 'Your guest progress has been imported into your account.',
+  },
+
+  privacy: {
+    eyebrow: 'LEGAL · PRIVACY',
+    title: 'Privacy Policy',
+    updated: 'Last updated: December 2026',
+    intro:
+      'QORGAU is an educational cybersecurity platform for residents of Kazakhstan. We collect only the minimum data needed to save your training progress.',
+    section1Title: 'What data we collect',
+    section1Body:
+      'If you train as a guest, your scores stay only in your browser localStorage and are never sent to our servers. If you sign in with email or Google, we store your email address, display name, preferred language, and simulation attempt history.',
+    section2Title: 'How we use your data',
+    section2Body:
+      'Your account data is used strictly to authenticate you, sync your training progress across devices, and calculate your scores on the server. We never sell or share your personal data with third parties for advertising.',
+    section3Title: 'Data storage & deletion',
+    section3Body:
+      'Data is stored in EU (Frankfurt) databases protected by Row Level Security. You can reset your training progress at any time on the Progress page or contact us to permanently delete your account.',
+    contactTitle: 'Contact',
+    contactBody: 'For privacy or account deletion requests, email 9sabyrzhan@gmail.com.',
+    backHome: 'Back to home',
   },
 }
 

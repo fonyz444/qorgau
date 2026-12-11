@@ -8,7 +8,7 @@ const scenarioCache = new Map()
  * Loads published scenarios for a simulation from /api/scenarios.
  * Falls back gracefully to the bundled scenarios.json if the API is unreachable.
  */
-export function useScenarios(simulationId, locale = 'en') {
+export function useScenarios(simulationId, locale = 'kk') {
   const cacheKey = simulationId ? `${simulationId}:${locale}` : ''
   const cached = cacheKey ? scenarioCache.get(cacheKey) : null
 
@@ -29,12 +29,12 @@ export function useScenarios(simulationId, locale = 'en') {
           scenarioCache.set(cacheKey, data.scenarios)
           setFetched({ key: cacheKey, scenarios: data.scenarios, isOfflineFallback: false })
         } else {
-          setFetched({ key: cacheKey, scenarios: getScenariosByType(simulationId), isOfflineFallback: true })
+          setFetched({ key: cacheKey, scenarios: getScenariosByType(simulationId, locale), isOfflineFallback: true })
         }
       })
       .catch(() => {
         if (cancelled) return
-        setFetched({ key: cacheKey, scenarios: getScenariosByType(simulationId), isOfflineFallback: true })
+        setFetched({ key: cacheKey, scenarios: getScenariosByType(simulationId, locale), isOfflineFallback: true })
       })
 
     return () => {

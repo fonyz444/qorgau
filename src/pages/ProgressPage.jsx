@@ -3,13 +3,14 @@ import Icon from '../components/Icon.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useLocale } from '../context/LocaleContext.jsx'
 import { useProgress } from '../context/ProgressContext.jsx'
-import { t } from '../i18n/index.js'
 import { MAX_SIMULATION_SCORE } from '../lib/scoring.js'
 import { ACTIVE_SIMULATIONS } from '../lib/simulations.js'
 
 export default function ProgressPage() {
   const { user, isAuthConfigured } = useAuth()
+  const { t } = useLocale()
   const {
     progress,
     resetProgress,

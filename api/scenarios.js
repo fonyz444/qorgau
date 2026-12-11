@@ -6,7 +6,7 @@ export async function GET(request) {
   return handle(request, async () => {
     const url = new URL(request.url)
     const rawSimulation = url.searchParams.get('simulation')
-    const rawLocale = url.searchParams.get('locale') || 'en'
+    const rawLocale = url.searchParams.get('locale') || 'kk'
 
     const simParsed = ActiveSimulationIdSchema.safeParse(rawSimulation)
     if (!simParsed.success) {
@@ -14,7 +14,7 @@ export async function GET(request) {
     }
 
     const localeParsed = LocaleSchema.safeParse(rawLocale)
-    const locale = localeParsed.success ? localeParsed.data : 'en'
+    const locale = localeParsed.success ? localeParsed.data : 'kk'
 
     const { data, error } = await publicClient()
       .from('scenarios')

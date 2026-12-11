@@ -11,6 +11,7 @@ import {
   saveProgress,
 } from '../lib/storage.js'
 import { useAuth } from './AuthContext.jsx'
+import { useLocale } from './LocaleContext.jsx'
 
 const ProgressContext = createContext(null)
 const EMPTY_PROGRESS = {}
@@ -23,6 +24,7 @@ const EMPTY_PROGRESS = {}
  */
 export function ProgressProvider({ children }) {
   const { user, session, loading: authLoading } = useAuth()
+  const { locale } = useLocale()
   const [guestProgress, setGuestProgress] = useState(() => loadProgress())
   const [cloudState, setCloudState] = useState({
     userId: null,
@@ -149,7 +151,7 @@ export function ProgressProvider({ children }) {
         return
       }
 
-      const payload = { simulationId, locale: 'en', answers }
+      const payload = { simulationId, locale, answers }
       try {
         const saved = await apiFetch('/api/attempts', {
           method: 'POST',
@@ -174,7 +176,7 @@ export function ProgressProvider({ children }) {
         setCloudState((prev) => ({ ...prev, userId: user.id, syncState: 'error' }))
       }
     },
-    [isSignedIn, user, accessToken],
+    [isSignedIn, user, accessToken, locale],
   )
 
   const resetProgress = useCallback(async () => {

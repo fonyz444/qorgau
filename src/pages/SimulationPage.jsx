@@ -3,28 +3,30 @@ import { useParams } from 'react-router-dom'
 import { RENDERERS } from '../components/simulation/renderers.js'
 import ResultScreen from '../components/simulation/ResultScreen.jsx'
 import ScenarioShell from '../components/simulation/ScenarioShell.jsx'
+import { useLocale } from '../context/LocaleContext.jsx'
 import { useProgress } from '../context/ProgressContext.jsx'
 import { useScenarios } from '../hooks/useScenarios.js'
-import { t } from '../i18n/index.js'
 import { MAX_SIMULATION_SCORE, POINTS_PER_SCENARIO } from '../lib/scoring.js'
 import { getSimulation } from '../lib/simulations.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
 export default function SimulationPage() {
   const { id } = useParams()
+  const { locale } = useLocale()
   const simulation = getSimulation(id)
 
   if (!simulation) return <NotFoundPage />
 
-  // key={id}: switching to another simulation starts with fresh state.
-  return <SimulationRun key={simulation.id} simulation={simulation} />
+  // key={id-locale}: switching simulation or language starts with cleanly localized scenarios.
+  return <SimulationRun key={`${simulation.id}-${locale}`} simulation={simulation} locale={locale} />
 }
 
-function SimulationRun({ simulation }) {
+function SimulationRun({ simulation, locale }) {
   const [run, setRun] = useState(0)
   const [results, setResults] = useState(null)
   const { saveResult } = useProgress()
-  const { scenarios, loading, isOfflineFallback } = useScenarios(simulation.id)
+  const { t } = useLocale()
+  const { scenarios, loading, isOfflineFallback } = useScenarios(simulation.id, locale)
   const title = t(`simulations.${simulation.id}.title`)
 
   function handleFinish(finalResults) {

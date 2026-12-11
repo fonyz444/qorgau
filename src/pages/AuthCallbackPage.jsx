@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { t } from '../i18n/index.js'
+import { useLocale } from '../context/LocaleContext.jsx'
 
 export default function AuthCallbackPage() {
   const { user, loading } = useAuth()
+  const { t } = useLocale()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 

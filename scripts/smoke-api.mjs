@@ -88,7 +88,13 @@ try {
   const phishingScenarios = await api('/api/scenarios?simulation=phishing&locale=kk')
   assert.equal(phishingScenarios.status, 200)
   assert.equal(phishingScenarios.json.scenarios.length, 3)
-  console.log('✓ GET /api/scenarios?simulation=phishing&locale=kk (fallback to en)')
+  assert.equal(phishingScenarios.json.scenarios[0].title, 'Картаңыз бұғатталды')
+  console.log('✓ GET /api/scenarios?simulation=phishing&locale=kk (Kazakh)')
+
+  const phishingRu = await api('/api/scenarios?simulation=phishing&locale=ru')
+  assert.equal(phishingRu.status, 200)
+  assert.equal(phishingRu.json.scenarios[0].title, 'Ваша карта заблокирована')
+  console.log('✓ GET /api/scenarios?simulation=phishing&locale=ru (Russian)')
 
   // 2. Auth enforcement
   const unauthAttempt = await api('/api/attempts', { method: 'POST', body: {} })

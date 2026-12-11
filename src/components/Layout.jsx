@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useLocale } from '../context/LocaleContext.jsx'
 import Header from './Header.jsx'
-import { t } from '../i18n/index.js'
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const { t } = useLocale()
 
   // Start every new page at the top.
   useEffect(() => {
@@ -26,8 +27,16 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="border-t border-hairline-strong bg-canvas">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-mono text-xs uppercase tracking-[0.04em] text-mute">{t('app.footerTag')}</p>
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="font-mono text-xs uppercase tracking-[0.04em] text-mute">{t('app.footerTag')}</p>
+            <Link
+              to="/privacy"
+              className="font-mono text-xs uppercase tracking-[0.04em] text-ash underline-offset-4 transition-colors hover:text-ink hover:underline"
+            >
+              {t('app.privacyLink')}
+            </Link>
+          </div>
           <p className="text-sm text-ash">{t('app.footer')}</p>
         </div>
       </footer>

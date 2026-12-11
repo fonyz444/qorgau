@@ -3,10 +3,11 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { t } from '../i18n/index.js'
+import { useLocale } from '../context/LocaleContext.jsx'
 
 export default function LoginPage() {
   const { user, loading, isAuthConfigured, sendEmailCode, verifyEmailCode, signInWithGoogle } = useAuth()
+  const { t } = useLocale()
   const location = useLocation()
   const navigate = useNavigate()
 

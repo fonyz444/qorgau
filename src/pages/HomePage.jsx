@@ -2,9 +2,10 @@ import Button from '../components/ui/Button.jsx'
 import Icon from '../components/Icon.jsx'
 import SimulationCard from '../components/SimulationCard.jsx'
 import { ACTIVE_SIMULATIONS } from '../lib/simulations.js'
-import { t } from '../i18n/index.js'
+import { useLocale } from '../context/LocaleContext.jsx'
 
 export default function HomePage() {
+  const { t } = useLocale()
   return (
     <div className="space-y-14 sm:space-y-20">
       <section className="q-grid-bg relative overflow-hidden rounded-xl border border-hairline-strong bg-surface-card px-6 py-10 sm:px-10 sm:py-14">

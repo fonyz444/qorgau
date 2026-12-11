@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createClient } from '@supabase/supabase-js'
-import { SIMULATIONS } from '../src/lib/simulations.js'
 import { ScenarioSchema } from '../src/lib/schemas.js'
+import { SIMULATIONS } from '../src/lib/simulations.js'
 
 const supabaseUrl = process.env.SUPABASE_URL
 const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -16,20 +16,39 @@ const supabase = createClient(supabaseUrl, secretKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 })
 
-const scenariosPath = resolve(process.cwd(), 'src/data/scenarios.json')
-const rawScenarios = JSON.parse(readFileSync(scenariosPath, 'utf8'))
+function loadValidated(relPath) {
+  const fullPath = resolve(process.cwd(), relPath)
+  const raw = JSON.parse(readFileSync(fullPath, 'utf8'))
+  const map = new Map()
+  raw.forEach((item, index) => {
+    const parsed = ScenarioSchema.parse(item)
+    map.set(parsed.id, { parsed, index })
+  })
+  return map
+}
 
-const validatedScenarios = rawScenarios.map((item, index) => {
-  const parsed = ScenarioSchema.parse(item)
-  return {
-    id: parsed.id,
-    simulation_id: parsed.type,
+const enMap = loadValidated('src/data/scenarios.json')
+const kkMap = loadValidated('src/data/scenarios.kk.json')
+const ruMap = loadValidated('src/data/scenarios.ru.json')
+
+const validatedScenarios = []
+for (const [id, { parsed: en, index }] of enMap.entries()) {
+  const kk = kkMap.get(id)?.parsed
+  const ru = ruMap.get(id)?.parsed
+  if (!kk || !ru) {
+    console.error(`Missing kk or ru translation for scenario "${id}"`)
+    process.exit(1)
+  }
+
+  validatedScenarios.push({
+    id,
+    simulation_id: en.type,
     source: 'curated',
     status: 'published',
-    content: { en: parsed },
+    content: { en, kk, ru },
     sort_order: index,
-  }
-})
+  })
+}
 
 const simulationRows = SIMULATIONS.map((sim, index) => ({
   id: sim.id,
@@ -56,4 +75,4 @@ if (scenError) {
   process.exit(1)
 }
 
-console.log(`Seeded ${simulationRows.length} simulations and ${validatedScenarios.length} scenarios.`)
+console.log(`Seeded ${simulationRows.length} simulations and ${validatedScenarios.length} scenarios (en/kk/ru).`)

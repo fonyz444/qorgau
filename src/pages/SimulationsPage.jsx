@@ -1,13 +1,14 @@
 import Badge from '../components/ui/Badge.jsx'
 import Icon from '../components/Icon.jsx'
 import SimulationCard from '../components/SimulationCard.jsx'
+import { useLocale } from '../context/LocaleContext.jsx'
 import { useProgress } from '../context/ProgressContext.jsx'
 import { SIMULATIONS } from '../lib/simulations.js'
 import { MAX_SIMULATION_SCORE } from '../lib/scoring.js'
-import { t } from '../i18n/index.js'
 
 export default function SimulationsPage() {
   const { progress } = useProgress()
+  const { t } = useLocale()
 
   return (
     <div>

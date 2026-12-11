@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { t } from '../i18n/index.js'
+import { useLocale } from '../context/LocaleContext.jsx'
 
 const LOCALE_OPTIONS = [
   { value: 'kk', labelKey: 'account.localeKk' },
@@ -13,6 +13,7 @@ const LOCALE_OPTIONS = [
 
 export default function AccountPage() {
   const { user, profile, updateProfile, signOut } = useAuth()
+  const { locale: activeLocale, setLocale, t } = useLocale()
   const navigate = useNavigate()
 
   const [draftName, setDraftName] = useState(null)
@@ -22,7 +23,7 @@ export default function AccountPage() {
   const [error, setError] = useState('')
 
   const displayName = draftName ?? profile?.displayName ?? ''
-  const locale = draftLocale ?? profile?.locale ?? 'kk'
+  const locale = draftLocale ?? profile?.locale ?? activeLocale
 
   async function handleSave(e) {
     e.preventDefault()
@@ -32,6 +33,7 @@ export default function AccountPage() {
     setError('')
     try {
       await updateProfile({ display_name: displayName.trim(), locale })
+      setLocale(locale, { syncProfile: false })
       setDraftName(null)
       setDraftLocale(null)
       setSaved(true)
