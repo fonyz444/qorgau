@@ -50,8 +50,21 @@ function getGeminiClient() {
   return cachedAi
 }
 
+const RETRYABLE_MODEL_STATUSES = new Set([404, 429, 500, 502, 503, 504])
+
 export function getTextModelCandidates() {
-  return [...new Set([process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash'].filter(Boolean))]
+  return [
+    ...new Set(
+      [
+        process.env.GEMINI_MODEL,
+        'gemini-3.5-flash-lite',
+        'gemini-3.8-flash',
+        'gemini-flash-latest',
+        'gemini-4-hydrogen',
+        'gemini-3.1-flash-lite',
+      ].filter(Boolean),
+    ),
+  ]
 }
 
 export function getTtsModelCandidates() {
@@ -137,13 +150,18 @@ export async function generateStructured({
       break
     } catch (err) {
       lastErr = err
-      if (err?.status === 404) continue
+      if (RETRYABLE_MODEL_STATUSES.has(err?.status)) continue
       throw err
     }
   }
 
   if (!response) {
-    throw lastErr || new HttpError(502, 'ai_model_unavailable', 'No configured Gemini text model succeeded')
+    console.error('[api/gemini/text] all text model candidates failed:', lastErr)
+    throw new HttpError(
+      503,
+      'ai_temporarily_unavailable',
+      'AI model is experiencing high demand right now. Please try again in a few seconds.',
+    )
   }
 
   const rawText = response?.text
@@ -194,7 +212,7 @@ export async function synthesizeWav({ text, voiceName = 'Charon' }) {
       }
     } catch (err) {
       lastErr = err
-      if (err?.status === 404 || err?.status === 400) {
+      if (err?.status === 404 || err?.status === 400 || RETRYABLE_MODEL_STATUSES.has(err?.status)) {
         try {
           const interaction = await ai.interactions.create({
             model,
