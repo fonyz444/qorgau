@@ -1,11 +1,13 @@
+import { ACTIVE_SIMULATIONS } from './simulations.js'
+
 /**
  * Scoring rules (pure functions, no React).
- * 10 points per scenario, 3 scenarios per simulation, 3 simulations.
+ * 10 points per scenario, 3 scenarios per simulation.
  */
 export const POINTS_PER_SCENARIO = 10
 export const SCENARIOS_PER_SIMULATION = 3
 export const MAX_SIMULATION_SCORE = POINTS_PER_SCENARIO * SCENARIOS_PER_SIMULATION // 30
-export const MAX_TOTAL_SCORE = MAX_SIMULATION_SCORE * 3 // 90
+export const MAX_TOTAL_SCORE = MAX_SIMULATION_SCORE * ACTIVE_SIMULATIONS.length
 
 /** Phishing: 10 points for choosing the correct option. */
 export function scorePhishing(option) {

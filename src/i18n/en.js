@@ -21,6 +21,8 @@ const en = {
     home: 'Home',
     simulations: 'Simulations',
     progress: 'Progress',
+    signIn: 'Sign in',
+    account: 'Account',
   },
 
   home: {
@@ -69,6 +71,8 @@ const en = {
 
   simulationPage: {
     backToList: 'Back to simulations',
+    loading: 'Loading simulation scenarios…',
+    offlineNotice: 'Running with built-in offline scenarios.',
   },
 
   shell: {
@@ -185,6 +189,58 @@ const en = {
     title: 'Page not found',
     text: 'The page you are looking for does not exist.',
     backHome: 'Go to the home page',
+  },
+
+  auth: {
+    eyebrow: 'ACCESS · ACCOUNT',
+    title: 'Sign in to Qorgau',
+    intro: 'Sync your training progress across devices and keep your history of completed simulations.',
+    emailLabel: 'Email address',
+    emailPlaceholder: 'you@example.com',
+    sendCode: 'Send 6-digit code',
+    sending: 'Sending code…',
+    codePrompt: 'We sent a 6-digit code to {email}. Enter it below to sign in.',
+    codeLabel: 'Verification code',
+    codePlaceholder: '000000',
+    verifyCode: 'Verify and sign in',
+    verifying: 'Verifying…',
+    resendCode: 'Resend code',
+    changeEmail: 'Use another email',
+    orContinueWith: 'Or continue with',
+    googleButton: 'Continue with Google',
+    continueAsGuest: 'Continue as guest without signing in',
+    notConfigured: 'Authentication is not configured in this environment. You can continue as a guest.',
+    codeSentNotice: 'Check your inbox for the 6-digit code.',
+    callbackTitle: 'Signing you in…',
+    callbackError: 'Sign-in could not be completed. Please try again.',
+    backToLogin: 'Back to sign in',
+  },
+
+  account: {
+    eyebrow: 'PROFILE · SETTINGS',
+    title: 'Your account',
+    emailLabel: 'Email',
+    displayNameLabel: 'Display name',
+    displayNamePlaceholder: 'Your name',
+    localeLabel: 'Preferred language',
+    localeKk: 'Қазақша (KK)',
+    localeRu: 'Русский (RU)',
+    localeEn: 'English (EN)',
+    localeHint: 'Full Kazakh and Russian interface translations are coming in the next update.',
+    saveButton: 'Save changes',
+    saving: 'Saving…',
+    savedNotice: 'Profile updated.',
+    signOut: 'Sign out',
+  },
+
+  sync: {
+    guestBannerTitle: 'You are in guest mode',
+    guestBannerText: 'Sign in to save your scores to the cloud and sync progress across all devices.',
+    guestBannerCta: 'Sign in to sync',
+    syncing: 'Syncing with cloud…',
+    synced: 'Synced to your account',
+    syncError: 'Could not reach the server. Your latest score is saved locally and will sync later.',
+    importedNotice: 'Your guest progress has been imported into your account.',
   },
 }
 

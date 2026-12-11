@@ -64,6 +64,18 @@ const paths = {
       <path d="M5 5h11l-1.5 4L16 13H5" />
     </>
   ),
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 19.5c1.5-3.3 4-5 7-5s5.5 1.7 7 5" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
+    </>
+  ),
 }
 
 export default function Icon({ name, className = 'size-6' }) {

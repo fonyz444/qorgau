@@ -25,6 +25,7 @@ export default function PhishingRenderer({ scenario, onAnswer }) {
       mistakes: option.isCorrect
         ? []
         : [t('phishing.mistake', { chosen: option.text, explanation: option.explanation })],
+      answer: { scenarioId: scenario.id, optionIndex: index },
     })
   }
 

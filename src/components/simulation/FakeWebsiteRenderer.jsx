@@ -52,7 +52,12 @@ export default function FakeWebsiteRenderer({ scenario, onAnswer }) {
       ),
     ]
 
-    onAnswer({ points: result.points, feedback, mistakes })
+    onAnswer({
+      points: result.points,
+      feedback,
+      mistakes,
+      answer: { scenarioId: scenario.id, flaggedIds },
+    })
   }
 
   function getElementStatus(el) {

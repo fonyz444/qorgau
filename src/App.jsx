@@ -1,10 +1,14 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
+import AccountPage from './pages/AccountPage.jsx'
+import AuthCallbackPage from './pages/AuthCallbackPage.jsx'
 import HomePage from './pages/HomePage.jsx'
-import SimulationsPage from './pages/SimulationsPage.jsx'
-import SimulationPage from './pages/SimulationPage.jsx'
-import ProgressPage from './pages/ProgressPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import ProgressPage from './pages/ProgressPage.jsx'
+import SimulationPage from './pages/SimulationPage.jsx'
+import SimulationsPage from './pages/SimulationsPage.jsx'
 
 export default function App() {
   return (
@@ -14,6 +18,16 @@ export default function App() {
         <Route path="simulations" element={<SimulationsPage />} />
         <Route path="simulations/:id" element={<SimulationPage />} />
         <Route path="progress" element={<ProgressPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="auth/callback" element={<AuthCallbackPage />} />
+        <Route
+          path="account"
+          element={
+            <RequireAuth>
+              <AccountPage />
+            </RequireAuth>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

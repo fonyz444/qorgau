@@ -1,34 +1,81 @@
 import { useState } from 'react'
+import Icon from '../components/Icon.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
-import Icon from '../components/Icon.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useProgress } from '../context/ProgressContext.jsx'
-import { ACTIVE_SIMULATIONS } from '../lib/simulations.js'
-import { MAX_SIMULATION_SCORE } from '../lib/scoring.js'
 import { t } from '../i18n/index.js'
+import { MAX_SIMULATION_SCORE } from '../lib/scoring.js'
+import { ACTIVE_SIMULATIONS } from '../lib/simulations.js'
 
 export default function ProgressPage() {
-  const { progress, resetProgress, totalScore, maxTotalScore, completedCount, totalSimulations } = useProgress()
+  const { user, isAuthConfigured } = useAuth()
+  const {
+    progress,
+    resetProgress,
+    totalScore,
+    maxTotalScore,
+    completedCount,
+    totalSimulations,
+    syncState,
+    importedGuestCount,
+  } = useProgress()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [justReset, setJustReset] = useState(false)
 
-  const percent = Math.round((totalScore / maxTotalScore) * 100)
+  const percent = maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 100) : 0
 
-  function handleConfirmReset() {
-    resetProgress()
+  async function handleConfirmReset() {
+    await resetProgress()
     setConfirmingReset(false)
     setJustReset(true)
   }
 
   return (
     <div className="space-y-10">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.06em] text-mute">{t('progressPage.eyebrow')}</p>
-        <h1 className="mt-2 font-display text-4xl font-normal leading-none tracking-[-0.01em] text-ink sm:text-5xl">
-          {t('progressPage.title')}
-        </h1>
-        <p className="mt-4 max-w-2xl text-charcoal">{t('progressPage.intro')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.06em] text-mute">{t('progressPage.eyebrow')}</p>
+          <h1 className="mt-2 font-display text-4xl font-normal leading-none tracking-[-0.01em] text-ink sm:text-5xl">
+            {t('progressPage.title')}
+          </h1>
+          <p className="mt-4 max-w-2xl text-charcoal">{t('progressPage.intro')}</p>
+        </div>
+
+        {user && (
+          <Badge variant={syncState === 'error' ? 'danger' : syncState === 'syncing' ? 'info' : 'success'}>
+            {syncState === 'syncing'
+              ? t('sync.syncing')
+              : syncState === 'error'
+                ? t('sync.syncError')
+                : t('sync.synced')}
+          </Badge>
+        )}
       </div>
+
+      {/* Guest prompt to sign in and sync progress */}
+      {!user && isAuthConfigured && (
+        <div className="flex flex-col gap-4 rounded-xl border border-hairline-strong bg-surface-card p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-mono text-xs uppercase tracking-[0.05em] text-mute">{t('sync.guestBannerTitle')}</p>
+            <p className="text-sm text-charcoal sm:text-base">{t('sync.guestBannerText')}</p>
+          </div>
+          <Button to="/login" variant="primary" className="w-full shrink-0 sm:w-auto">
+            {t('sync.guestBannerCta')}
+            <Icon name="arrowRight" className="size-4" />
+          </Button>
+        </div>
+      )}
+
+      {importedGuestCount > 0 && (
+        <p
+          role="status"
+          className="motion-safe:animate-fade-in flex items-center gap-2.5 rounded-xl border border-safe/60 bg-safe-tint px-4 py-3 text-base text-ink"
+        >
+          <Icon name="check" className="size-5 shrink-0 text-safe" />
+          {t('sync.importedNotice')}
+        </p>
+      )}
 
       {/* Summary metrics (QORGAU StatCard style) */}
       <section aria-label={t('progressPage.title')} className="grid gap-4 sm:grid-cols-2 sm:gap-6">

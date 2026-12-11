@@ -31,10 +31,10 @@ export default function ScenarioShell({ simulationTitle, scenarios, Renderer, on
   const maxScore = scenarios.length * POINTS_PER_SCENARIO
 
   const handleAnswer = useCallback(
-    ({ points, feedback = '', mistakes = [] }) => {
+    ({ points, feedback = '', mistakes = [], answer = null }) => {
       setResults((prev) => {
         if (prev.length > index) return prev // already answered
-        return [...prev, { scenarioId: scenario.id, title: scenario.title, points, feedback, mistakes }]
+        return [...prev, { scenarioId: scenario.id, title: scenario.title, points, feedback, mistakes, answer }]
       })
     },
     [index, scenario],

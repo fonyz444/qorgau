@@ -14,6 +14,7 @@ import { t } from '../../i18n/index.js'
 export default function ScamCallRenderer({ scenario, onAnswer }) {
   const startNode = getNode(scenario, scenario.startNodeId)
   const [currentNodeId, setCurrentNodeId] = useState(scenario.startNodeId)
+  const [replyPath, setReplyPath] = useState([])
   const [turns, setTurns] = useState(() => [
     {
       key: `start-${startNode.id}`,
@@ -36,7 +37,7 @@ export default function ScamCallRenderer({ scenario, onAnswer }) {
     }
   }, [turns.length, finished])
 
-  function handleReply(reply) {
+  function handleReply(reply, replyIndex) {
     if (finished) return
     const nextNode = getNode(scenario, reply.nextNodeId)
     if (!nextNode) return
@@ -50,7 +51,9 @@ export default function ScamCallRenderer({ scenario, onAnswer }) {
     }
 
     const updatedTurns = [...turns, nextTurn]
+    const nextReplyPath = [...replyPath, replyIndex]
     setTurns(updatedTurns)
+    setReplyPath(nextReplyPath)
     setCurrentNodeId(nextNode.id)
 
     if (nextIsTerminal) {
@@ -64,6 +67,7 @@ export default function ScamCallRenderer({ scenario, onAnswer }) {
         points,
         feedback: t(points > 0 ? 'scamCall.outcomeSafeFeedback' : 'scamCall.outcomeScammedFeedback'),
         mistakes: points > 0 ? [] : riskyReplies.length > 0 ? riskyReplies : [nextNode.scammerText],
+        answer: { scenarioId: scenario.id, replyPath: nextReplyPath },
       })
     }
   }
@@ -208,11 +212,11 @@ export default function ScamCallRenderer({ scenario, onAnswer }) {
         <fieldset className="space-y-3">
           <legend className="font-display text-xl font-normal text-ink sm:text-2xl">{t('scamCall.chooseReply')}</legend>
           <div className="grid gap-3">
-            {currentNode.replies.map((reply) => (
+            {currentNode.replies.map((reply, replyIndex) => (
               <button
                 key={reply.text}
                 type="button"
-                onClick={() => handleReply(reply)}
+                onClick={() => handleReply(reply, replyIndex)}
                 className="flex min-h-14 w-full items-center rounded-lg border border-mute/50 bg-surface-card px-4 py-3.5 text-left text-base font-medium text-ink transition-colors hover:border-ink hover:bg-surface-elevated sm:px-5 sm:text-lg"
               >
                 {reply.text}
