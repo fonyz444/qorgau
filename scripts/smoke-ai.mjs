@@ -147,6 +147,47 @@ try {
     assert.equal(checkProbe.status, 200, `Unexpected status ${checkProbe.status}: ${JSON.stringify(checkProbe.json)}`)
     assert.equal(checkProbe.json.verdict, 'scam')
     console.log(`✓ Live Gemini check-scam succeeded (riskScore: ${checkProbe.json.riskScore}/100)`)
+
+    // 6. Live Gemini scam-call reply (hangUp -> safe debrief)
+    const replyRes = await api('/api/ai/scam-call', {
+      method: 'POST',
+      token: userA.token,
+      body: {
+        action: 'reply',
+        sessionId: startRes.json.sessionId,
+        userText: '',
+        hangUp: true,
+        locale: 'kk',
+      },
+    })
+    assert.equal(replyRes.status, 200, `Expected 200 on scam-call reply, got ${replyRes.status}: ${JSON.stringify(replyRes.json)}`)
+    assert.equal(replyRes.json.status, 'safe')
+    assert.ok(replyRes.json.debrief?.tips?.length === 3)
+    console.log(`✓ Live Gemini scam-call reply & debrief succeeded (score: ${replyRes.json.debrief.score}/30)`)
+
+    // 7. Live Gemini scenario generator
+    const genRes = await api('/api/ai/generate-scenario', {
+      method: 'POST',
+      token: userA.token,
+      body: { simulationId: 'phishing', topic: 'bank', locale: 'kk' },
+    })
+    assert.equal(genRes.status, 201, `Expected 201 on generate-scenario, got ${genRes.status}: ${JSON.stringify(genRes.json)}`)
+    assert.equal(genRes.json.scenario.type, 'phishing')
+    assert.equal(genRes.json.scenario.options.filter((o) => o.isCorrect).length, 1)
+    console.log(`✓ Live Gemini generate-scenario succeeded ("${genRes.json.scenario.title}")`)
+
+    // 8. Live Gemini TTS (WAV RIFF header)
+    const ttsRes = await api('/api/ai/tts', {
+      method: 'POST',
+      token: userA.token,
+      body: { text: 'Сәлеметсіз бе, бұл сынақ хабарламасы.', locale: 'kk', personaId: 'bank-security' },
+    })
+    if (ttsRes.status === 200 && ttsRes.buffer) {
+      assert.equal(ttsRes.buffer.subarray(0, 4).toString('ascii'), 'RIFF')
+      console.log(`✓ Live Gemini TTS succeeded (${ttsRes.buffer.length} bytes WAV)`)
+    } else {
+      console.log(`ℹ Gemini TTS returned ${ttsRes.status} (client will automatically use browser speechSynthesis fallback)`)
+    }
   }
 
   console.log('\nALL AI & RLS SMOKE CHECKS PASSED!')

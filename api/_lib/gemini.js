@@ -50,12 +50,18 @@ function getGeminiClient() {
   return cachedAi
 }
 
-export function getTextModel() {
-  return process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+export function getTextModelCandidates() {
+  return [...new Set([process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash'].filter(Boolean))]
 }
 
-export function getTtsModel() {
-  return process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts'
+export function getTtsModelCandidates() {
+  return [
+    ...new Set(
+      [process.env.GEMINI_TTS_MODEL, 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'].filter(
+        Boolean,
+      ),
+    ),
+  ]
 }
 
 function sanitizeJsonSchemaNode(node) {
@@ -111,16 +117,34 @@ export async function generateStructured({
   temperature = 0.4,
 }) {
   const ai = getGeminiClient()
-  const response = await ai.models.generateContent({
-    model: getTextModel(),
-    contents,
-    config: {
-      systemInstruction,
-      temperature,
-      responseMimeType: 'application/json',
-      responseJsonSchema: jsonSchema ?? toGeminiJsonSchema(zodSchema),
-    },
-  })
+  const schema = jsonSchema ?? toGeminiJsonSchema(zodSchema)
+  const models = getTextModelCandidates()
+
+  let response = null
+  let lastErr = null
+  for (const model of models) {
+    try {
+      response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+          temperature,
+          responseMimeType: 'application/json',
+          responseJsonSchema: schema,
+        },
+      })
+      break
+    } catch (err) {
+      lastErr = err
+      if (err?.status === 404) continue
+      throw err
+    }
+  }
+
+  if (!response) {
+    throw lastErr || new HttpError(502, 'ai_model_unavailable', 'No configured Gemini text model succeeded')
+  }
 
   const rawText = response?.text
   if (!rawText) {
@@ -142,28 +166,55 @@ export async function generateStructured({
  */
 export async function synthesizeWav({ text, voiceName = 'Charon' }) {
   const ai = getGeminiClient()
-  const response = await ai.models.generateContent({
-    model: getTtsModel(),
-    contents: [{ role: 'user', parts: [{ text }] }],
-    config: {
-      responseModalities: ['AUDIO'],
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName,
+  const models = getTtsModelCandidates()
+
+  let lastErr = null
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: 'user', parts: [{ text }] }],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName,
+              },
+            },
           },
         },
-      },
-    },
-  })
+      })
 
-  const parts = response?.candidates?.[0]?.content?.parts ?? []
-  const inlineData = parts.find((part) => part?.inlineData?.data)?.inlineData
-
-  if (!inlineData?.data) {
-    throw new HttpError(502, 'tts_empty_audio', 'Gemini TTS returned no audio data')
+      const parts = response?.candidates?.[0]?.content?.parts ?? []
+      const inlineData = parts.find((part) => part?.inlineData?.data)?.inlineData
+      if (inlineData?.data) {
+        const sampleRate = parseSampleRate(inlineData.mimeType)
+        return pcmToWavBuffer(inlineData.data, { sampleRate })
+      }
+    } catch (err) {
+      lastErr = err
+      if (err?.status === 404 || err?.status === 400) {
+        try {
+          const interaction = await ai.interactions.create({
+            model,
+            input: text,
+            response_modalities: ['audio'],
+          })
+          const audio = interaction?.output_audio
+          if (audio?.data) {
+            const sampleRate = parseSampleRate(audio.mime_type)
+            return pcmToWavBuffer(audio.data, { sampleRate })
+          }
+        } catch (innerErr) {
+          lastErr = innerErr
+        }
+        continue
+      }
+      throw err
+    }
   }
 
-  const sampleRate = parseSampleRate(inlineData.mimeType)
-  return pcmToWavBuffer(inlineData.data, { sampleRate })
+  console.error('[api/gemini/tts] all TTS candidates failed:', lastErr)
+  throw new HttpError(502, 'tts_empty_audio', 'Gemini TTS could not synthesize audio')
 }
