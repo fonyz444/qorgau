@@ -1,4 +1,4 @@
-import { getNode, isTerminalNode } from './scenarios.js'
+import { getNode, isTerminalNode } from './scenarioGraph.js'
 import { evaluateFakeWebsite, POINTS_PER_SCENARIO, scorePhishing, scoreScamCall } from './scoring.js'
 
 export class GradingError extends Error {
