@@ -12,6 +12,8 @@ import {
 import { listAiCallsLog, listAiUsageLog, listAuditLog, listScamChecksLog } from './_lib/admin/logs.js'
 import { assignRole, listRoles, revokeRole } from './_lib/admin/roles.js'
 import {
+  authorizeStatsPngExport,
+  exportStatsCsv,
   getStatsAiCalls,
   getStatsFunnel,
   getStatsMissedSigns,
@@ -87,6 +89,7 @@ const ROUTE_WHITELIST = [
   { pattern: /^stats\/ai-calls$/, handlers: { GET: getStatsAiCalls } },
   { pattern: /^stats\/scanner$/, handlers: { GET: getStatsScanner } },
   { pattern: /^stats\/skill-retention$/, handlers: { GET: getStatsSkillRetention } },
+  { pattern: /^stats\/export$/, handlers: { GET: exportStatsCsv, POST: authorizeStatsPngExport } },
 ]
 
 export function resolveAdminRoute(request) {

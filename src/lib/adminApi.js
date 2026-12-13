@@ -1,4 +1,5 @@
-import { apiFetch } from './api.js'
+import { ApiError, apiFetch } from './api.js'
+import { supabase } from './supabaseClient.js'
 
 function buildQueryString(params = {}) {
   const sp = new URLSearchParams()
@@ -81,4 +82,44 @@ export const adminApi = {
   getStatsOverview: (params) => apiFetch(`/api/admin/stats/overview${buildQueryString(params)}`, { timeoutMs: 20000 }),
   getStatsMetric: (metric, params) =>
     apiFetch(`/api/admin/stats/${encodeURIComponent(metric)}${buildQueryString(params)}`, { timeoutMs: 15000 }),
+
+  authorizePngExport: (body) =>
+    apiFetch('/api/admin/stats/export', {
+      method: 'POST',
+      body,
+    }),
+
+  async downloadStatsCsv(params = {}) {
+    const headers = { Accept: 'text/csv' }
+    if (supabase) {
+      const { data } = await supabase.auth.getSession()
+      const token = data?.session?.access_token
+      if (token) headers.Authorization = `Bearer ${token}`
+    }
+
+    const res = await fetch(`/api/admin/stats/export${buildQueryString({ format: 'csv', ...params })}`, {
+      method: 'GET',
+      headers,
+    })
+
+    if (!res.ok) {
+      let errBody
+      try {
+        errBody = await res.json()
+      } catch {
+        errBody = null
+      }
+      throw new ApiError(res.status, errBody?.error || 'export_failed', errBody?.message || 'CSV export failed')
+    }
+
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `qorgau-analytics-${params.section || 'all'}-${params.period || '30d'}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  },
 }

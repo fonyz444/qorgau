@@ -145,6 +145,59 @@ export const StatsFilterQuerySchema = z
     }
   })
 
+export const StatsSectionSchema = z.enum([
+  'all',
+  'funnel',
+  'scores',
+  'scenario_errors',
+  'missed_signs',
+  'ai_calls',
+  'scanner',
+  'skill_retention',
+])
+
+export const StatsExportQuerySchema = z
+  .object({
+    format: z.enum(['csv']).optional().default('csv'),
+    section: StatsSectionSchema.optional().default('all'),
+    period: z.enum(['7d', '30d', '90d', 'all', 'custom']).optional().default('30d'),
+    from: IsoDateTimeOptional,
+    to: IsoDateTimeOptional,
+    locale: z.enum(['all', 'kk', 'ru', 'en']).optional().default('all'),
+    simulationId: z.enum(['all', 'phishing', 'fake-website', 'scam-call']).optional().default('all'),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.period === 'custom') {
+      if (!val.from || !val.to) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['from'],
+          message: 'Custom period requires both from and to ISO dates',
+        })
+      } else if (Date.parse(val.from) > Date.parse(val.to)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['to'],
+          message: 'End date must be after start date',
+        })
+      }
+    }
+  })
+
+export const StatsExportPngSchema = z
+  .object({
+    format: z.literal('png'),
+    section: StatsSectionSchema.default('all'),
+    chartId: z.string().trim().min(1).max(60),
+    period: z.enum(['7d', '30d', '90d', 'all', 'custom']).default('30d'),
+    from: IsoDateTimeOptional,
+    to: IsoDateTimeOptional,
+    locale: z.enum(['all', 'kk', 'ru', 'en']).default('all'),
+    simulationId: z.enum(['all', 'phishing', 'fake-website', 'scam-call']).default('all'),
+  })
+  .strict()
+
 export function parseQuery(request, schema) {
   const url = new URL(request.url)
   const raw = {}

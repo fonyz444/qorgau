@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { adminApi } from '../../lib/adminApi.js'
 import AdminContentPage from './AdminContentPage.jsx'
+import AdminDashboardPage from './AdminDashboardPage.jsx'
 import AdminLayout from './AdminLayout.jsx'
 import AdminLogsPage from './AdminLogsPage.jsx'
 import AdminRolesPage from './AdminRolesPage.jsx'
@@ -21,62 +22,6 @@ const ERROR_EXPLANATIONS = {
   admin_access_denied: 'Ваш email не включён в серверный список ADMIN_EMAILS.',
   admin_role_required: 'Вашему аккаунту не назначена активная роль в таблице admin_roles.',
   account_blocked: 'Ваш аккаунт заблокирован.',
-}
-
-function DashboardPlaceholder({ admin }) {
-  const [status, setStatus] = useState({ loading: true, data: null, error: '' })
-
-  useEffect(() => {
-    let active = true
-    adminApi
-      .getStatsOverview({ period: '30d', locale: 'all', simulationId: 'all' })
-      .then((res) => {
-        if (active) setStatus({ loading: false, data: res, error: '' })
-      })
-      .catch((err) => {
-        if (active) setStatus({ loading: false, data: null, error: err?.message || 'Ошибка загрузки' })
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.06em] text-mute">АНАЛИТИКА · ТОЛЬКО АГРЕГАТЫ (K ≥ 5)</p>
-        <h1 className="mt-2 font-display text-4xl font-normal leading-none text-ink">Дашборд QORGAU</h1>
-        <p className="mt-2 max-w-2xl text-sm text-charcoal">
-          SQL-агрегаты (без PII и сырых сообщений) подключены. Графики Recharts и экспорт CSV/PNG будут добавлены на Шаге 7.
-        </p>
-      </div>
-
-      <div className="rounded-xl border border-hairline-strong bg-surface-card p-6 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-[0.05em] text-mute">
-            API /api/admin/stats/overview · роль: {admin.role}
-          </span>
-          {status.data && (
-            <span className="rounded-full bg-safe/20 px-2.5 py-0.5 font-mono text-[11px] text-[#7ee0af]">
-              {status.data.cached ? 'CACHE HIT' : 'LIVE RPC'} · k ≥ {status.data.minK}
-            </span>
-          )}
-        </div>
-        {status.loading && <p className="text-sm text-mute">Проверка подключения к аналитическим RPC…</p>}
-        {status.error && <p className="text-sm text-signal">{status.error}</p>}
-        {status.data && (
-          <p className="text-sm text-charcoal">
-            Эндпоинт активен, просмотр записан в <code className="font-mono text-xs text-ink">admin_audit_log</code>.
-            Выборка за 30д:{' '}
-            {status.data.data?.funnel?.suppressed
-              ? 'недостаточно данных (n < 5)'
-              : `n = ${status.data.data?.funnel?.sampleSize}`}
-            .
-          </p>
-        )}
-      </div>
-    </div>
-  )
 }
 
 export default function AdminApp() {
@@ -210,7 +155,7 @@ export default function AdminApp() {
       onReauth={handleReauth}
     >
       <Routes>
-        <Route index element={<DashboardPlaceholder admin={admin} />} />
+        <Route index element={<AdminDashboardPage admin={admin} onApiError={handleApiError} />} />
         <Route
           path="users"
           element={
