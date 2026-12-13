@@ -19,7 +19,6 @@ export default function ProgressPanel({ showHeader = true }) {
     completedCount,
     totalSimulations,
     syncState,
-    importedGuestCount,
   } = useProgress()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [justReset, setJustReset] = useState(false)
@@ -81,16 +80,6 @@ export default function ProgressPanel({ showHeader = true }) {
             <Icon name="arrowRight" className="size-4" />
           </Button>
         </div>
-      )}
-
-      {importedGuestCount > 0 && (
-        <p
-          role="status"
-          className="motion-safe:animate-fade-in flex items-center gap-2.5 rounded-xl border border-safe/60 bg-safe-tint px-4 py-3 text-base text-ink"
-        >
-          <Icon name="check" className="size-5 shrink-0 text-safe" />
-          {t('sync.importedNotice')}
-        </p>
       )}
 
       {/* Summary metrics */}

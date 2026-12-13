@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import scenarios from '../data/scenarios.json'
 import scenariosKk from '../data/scenarios.kk.json'
 import scenariosRu from '../data/scenarios.ru.json'
-import { AttemptRequestSchema, ImportProgressRequestSchema, ProfileUpdateSchema, ScenarioSchema } from './schemas.js'
+import { AttemptRequestSchema, ProfileUpdateSchema, ScenarioSchema } from './schemas.js'
 
 function structuralSignature(sc) {
   if (sc.type === 'phishing') {
@@ -84,18 +84,5 @@ describe('API request schemas', () => {
     expect(ProfileUpdateSchema.safeParse({}).success).toBe(false)
     expect(ProfileUpdateSchema.safeParse({ display_name: 'Aigerim' }).success).toBe(true)
     expect(ProfileUpdateSchema.safeParse({ locale: 'kk' }).success).toBe(true)
-  })
-
-  it('accepts partial simulation subsets in ImportProgressRequestSchema', () => {
-    expect(
-      ImportProgressRequestSchema.safeParse({
-        entries: { phishing: { score: 20, maxScore: 30 } },
-      }).success,
-    ).toBe(true)
-    expect(
-      ImportProgressRequestSchema.safeParse({
-        entries: { unknown: { score: 10, maxScore: 30 } },
-      }).success,
-    ).toBe(false)
   })
 })

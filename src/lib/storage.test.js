@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { clearProgress, loadProgress, saveProgress } from './storage.js'
+import { clearPendingAttempts, loadPendingAttempts, queuePendingAttempt } from './storage.js'
 
 describe('storage.js', () => {
   const store = new Map()
@@ -19,27 +19,23 @@ describe('storage.js', () => {
     delete globalThis.window
   })
 
-  it('sanitizes corrupt and out-of-range entries', () => {
+  it('filters invalid simulation ids from queued offline attempts', () => {
     store.set(
-      'qorgau.progress.v1',
-      JSON.stringify({
-        phishing: { score: 999, maxScore: 30, completedAt: '2026-01-01T00:00:00Z' },
-        deepfakes: { score: 30, maxScore: 30 }, // disabled simulation id
-        'scam-call': { score: 'bad' },
-      }),
+      'qorgau.pending.v1',
+      JSON.stringify([
+        { simulationId: 'phishing', locale: 'kk', answers: [] },
+        { simulationId: 'deepfakes', locale: 'kk', answers: [] },
+      ]),
     )
 
-    const loaded = loadProgress()
-    expect(loaded).toEqual({
-      phishing: { score: 30, maxScore: 30, completedAt: '2026-01-01T00:00:00Z' },
-    })
+    expect(loadPendingAttempts()).toEqual([{ simulationId: 'phishing', locale: 'kk', answers: [] }])
   })
 
-  it('saves and clears progress safely', () => {
-    const sample = { phishing: { score: 20, maxScore: 30, completedAt: '2026-12-11T00:00:00Z' } }
-    expect(saveProgress(sample)).toBe(true)
-    expect(loadProgress()).toEqual(sample)
-    expect(clearProgress()).toBe(true)
-    expect(loadProgress()).toEqual({})
+  it('queues, deduplicates by simulationId, and clears pending attempts', () => {
+    expect(queuePendingAttempt({ simulationId: 'phishing', locale: 'kk', answers: [{ scenarioId: 'a' }] })).toBe(true)
+    expect(queuePendingAttempt({ simulationId: 'phishing', locale: 'ru', answers: [{ scenarioId: 'b' }] })).toBe(true)
+    expect(loadPendingAttempts()).toEqual([{ simulationId: 'phishing', locale: 'ru', answers: [{ scenarioId: 'b' }] }])
+    expect(clearPendingAttempts()).toBe(true)
+    expect(loadPendingAttempts()).toEqual([])
   })
 })

@@ -134,24 +134,7 @@ try {
   assert.equal(attemptRes.json.maxScore, 30)
   console.log('✓ POST /api/attempts server-graded 20/30')
 
-  // 6. Progress GET & guest import (must not overwrite existing phishing score)
-  const importRes = await api('/api/progress/import', {
-    method: 'POST',
-    token: userA.token,
-    body: {
-      entries: {
-        phishing: { score: 30, maxScore: 30 },
-        'fake-website': { score: 10, maxScore: 30 },
-      },
-    },
-  })
-  assert.equal(importRes.status, 200)
-  assert.equal(importRes.json.importedCount, 1)
-  assert.equal(importRes.json.progress.phishing.score, 20) // kept server-graded score
-  assert.equal(importRes.json.progress['fake-website'].score, 10)
-  console.log('✓ POST /api/progress/import preserves existing cloud progress')
-
-  // 7. RLS security checks
+  // 6. RLS security checks
   // 7a. Direct client INSERT into attempts must fail
   const { error: forgeErr } = await userA.client.from('attempts').insert({
     user_id: userA.id,
@@ -181,7 +164,7 @@ try {
   assert.equal(afterReset.json.totalScore, 0)
 
   const { data: historyRows } = await admin.from('attempts').select('id').eq('user_id', userA.id)
-  assert.ok(historyRows.length >= 2, 'Reset must preserve attempt history')
+  assert.ok(historyRows.length >= 1, 'Reset must preserve attempt history')
   console.log('✓ DELETE /api/progress resets view while preserving attempt history')
 
   console.log('\nALL SMOKE & RLS CHECKS PASSED!')

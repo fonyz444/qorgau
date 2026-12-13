@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -205,15 +205,6 @@ export default function LoginPage() {
           </>
         )}
       </div>
-
-      <p className="text-center">
-        <Link
-          to="/simulations"
-          className="font-mono text-xs uppercase tracking-[0.04em] text-mute transition-colors hover:text-ink"
-        >
-          {t('auth.continueAsGuest')}
-        </Link>
-      </p>
     </div>
   )
 }

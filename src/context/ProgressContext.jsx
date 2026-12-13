@@ -2,14 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { apiFetch } from '../lib/api.js'
 import { MAX_SIMULATION_SCORE, MAX_TOTAL_SCORE } from '../lib/scoring.js'
 import { ACTIVE_SIMULATIONS } from '../lib/simulations.js'
-import {
-  clearPendingAttempts,
-  clearProgress,
-  loadPendingAttempts,
-  loadProgress,
-  queuePendingAttempt,
-  saveProgress,
-} from '../lib/storage.js'
+import { clearPendingAttempts, loadPendingAttempts, queuePendingAttempt } from '../lib/storage.js'
 import { useAuth } from './AuthContext.jsx'
 import { useLocale } from './LocaleContext.jsx'
 
@@ -17,20 +10,16 @@ const ProgressContext = createContext(null)
 const EMPTY_PROGRESS = {}
 
 /**
- * Holds simulation progress in React state:
- * - Guest mode: persisted locally in localStorage.
- * - Signed-in mode: synced with /api/progress and /api/attempts (server-graded).
- *   Existing guest progress is imported once upon sign-in.
+ * Holds simulation progress in React state synced with /api/progress and /api/attempts (server-graded).
+ * Guest localStorage progress & import are disabled: progress is persisted exclusively for signed-in accounts.
  */
 export function ProgressProvider({ children }) {
   const { user, session, loading: authLoading } = useAuth()
   const { locale } = useLocale()
-  const [guestProgress, setGuestProgress] = useState(() => loadProgress())
   const [cloudState, setCloudState] = useState({
     userId: null,
     progress: {},
     syncState: 'idle', // 'idle' | 'syncing' | 'error'
-    importedGuestCount: 0,
   })
 
   const accessToken = session?.access_token ?? null
@@ -63,31 +52,14 @@ export function ProgressProvider({ children }) {
           for (const item of remaining) queuePendingAttempt(item)
         }
 
-        // 2. Import guest progress from localStorage if present.
-        const storedGuest = loadProgress()
-        const hasGuestEntries = Object.keys(storedGuest).length > 0
-
-        let cloudData
-        let importedCount = 0
-        if (hasGuestEntries) {
-          cloudData = await apiFetch('/api/progress/import', {
-            method: 'POST',
-            token: accessToken,
-            body: { entries: storedGuest },
-          })
-          clearProgress()
-          setGuestProgress({})
-          importedCount = cloudData?.importedCount ?? 0
-        } else {
-          cloudData = await apiFetch('/api/progress', { token: accessToken })
-        }
+        // 2. Fetch authoritative server progress.
+        const cloudData = await apiFetch('/api/progress', { token: accessToken })
 
         if (!cancelled) {
           setCloudState({
             userId: currentUserId,
             progress: cloudData?.progress ?? {},
             syncState: 'idle',
-            importedGuestCount: importedCount,
           })
         }
       } catch {
@@ -112,7 +84,7 @@ export function ProgressProvider({ children }) {
     ? cloudState.userId === user.id
       ? cloudState.progress
       : EMPTY_PROGRESS
-    : guestProgress
+    : EMPTY_PROGRESS
 
   const syncState = isSignedIn
     ? cloudState.userId === user.id
@@ -120,18 +92,11 @@ export function ProgressProvider({ children }) {
       : 'syncing'
     : 'idle'
 
-  const importedGuestCount = isSignedIn && cloudState.userId === user.id ? cloudState.importedGuestCount : 0
-
   const saveResult = useCallback(
     async (simulationId, score, maxScore = MAX_SIMULATION_SCORE, answers = null) => {
       const completedAt = new Date().toISOString()
 
       if (!isSignedIn) {
-        setGuestProgress((prev) => {
-          const next = { ...prev, [simulationId]: { score, maxScore, completedAt } }
-          saveProgress(next)
-          return next
-        })
         return
       }
 
@@ -180,9 +145,7 @@ export function ProgressProvider({ children }) {
   )
 
   const resetProgress = useCallback(async () => {
-    clearProgress()
     clearPendingAttempts()
-    setGuestProgress({})
 
     if (!isSignedIn) return
 
@@ -190,7 +153,6 @@ export function ProgressProvider({ children }) {
       userId: user.id,
       progress: {},
       syncState: 'syncing',
-      importedGuestCount: 0,
     })
 
     try {
@@ -214,9 +176,8 @@ export function ProgressProvider({ children }) {
       completedCount,
       totalSimulations: ACTIVE_SIMULATIONS.length,
       syncState,
-      importedGuestCount,
     }
-  }, [activeProgress, saveResult, resetProgress, syncState, importedGuestCount])
+  }, [activeProgress, saveResult, resetProgress, syncState])
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
 }

@@ -118,16 +118,6 @@ export const AttemptRequestSchema = z.object({
   answers: z.array(AnswerSchema).min(1).max(10),
 })
 
-export const ImportProgressEntrySchema = z.object({
-  score: z.number().int().min(0).max(30),
-  maxScore: z.number().int().min(10).max(30).default(30),
-  completedAt: z.string().optional(),
-})
-
-export const ImportProgressRequestSchema = z.object({
-  entries: z.partialRecord(ActiveSimulationIdSchema, ImportProgressEntrySchema),
-})
-
 export const ProfileUpdateSchema = z
   .object({
     display_name: z.string().trim().min(1).max(40).optional(),
