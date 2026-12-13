@@ -101,7 +101,7 @@ export default function Layout() {
             type="button"
             aria-label={t('nav.closeMenu')}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
           />
           <div className="relative z-10 h-full">
             <Sidebar isMobileDrawer onNavigate={() => setMobileOpen(false)} />
@@ -121,7 +121,7 @@ export default function Layout() {
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-12 lg:px-10"
+            className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-10 lg:px-10 lg:pt-8"
           >
             <Outlet />
           </main>

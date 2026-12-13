@@ -12,8 +12,8 @@ const PRIMARY_ITEMS = [
 ]
 
 const ACTIVE_PILL =
-  'bg-white/[0.11] font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-const INACTIVE_PILL = 'font-normal text-mute hover:bg-white/[0.05] hover:text-ink'
+  'bg-white/[0.14] font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+const INACTIVE_PILL = 'font-normal text-mute hover:bg-white/[0.06] hover:text-ink'
 
 /**
  * Floating collapsible dark-mode side panel adapted to QORGAU.
@@ -44,87 +44,72 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
   return (
     <aside
       aria-label={t('nav.label')}
-      className={`relative flex h-full flex-col bg-[#0c0c0f] transition-[width] duration-200 ease-out ${
+      className={`relative flex h-full flex-col transition-[width] duration-200 ease-out ${
         isMobileDrawer
-          ? 'w-[288px] max-w-[84vw] rounded-r-[28px] border-r border-white/[0.12] shadow-[16px_0_48px_rgba(0,0,0,0.75)]'
-          : `rounded-[26px] border border-white/[0.11] shadow-[0_14px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] ${
-              isCompact ? 'w-[76px]' : 'w-[264px]'
+          ? 'w-[288px] max-w-[84vw] rounded-r-[28px] border-r border-white/[0.18] bg-[#101014] shadow-[20px_0_60px_rgba(0,0,0,0.85),inset_-1px_0_0_rgba(255,255,255,0.06)]'
+          : `rounded-[26px] border border-white/[0.12] bg-[#0c0c0f] shadow-[0_14px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] ${
+              isCompact ? 'w-[84px]' : 'w-[264px]'
             }`
       }`}
     >
-      {/* Brand header + collapse/close toggle (pixel-aligned 34px icon centerline) */}
-      {isCompact ? (
-        <div className="flex flex-col items-center gap-3 px-3 pt-5 pb-3">
-          <Link
-            to="/"
-            onClick={onNavigate}
-            aria-label={t('app.wordmark')}
-            title={t('app.wordmark')}
-            className="flex size-10 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-ink transition-colors hover:border-white/20 hover:bg-white/[0.10]"
-          >
-            <Icon name="shield" className="size-5" />
-          </Link>
+      {/* Signature edge-anchored circular collapse/expand button — locked Y so nav never jumps */}
+      {!isMobileDrawer && onToggleCollapse && (
+        <button
+          type="button"
+          data-testid="sidebar-collapse-toggle"
+          onClick={onToggleCollapse}
+          aria-label={isCompact ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+          title={isCompact ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+          className="absolute top-[24px] -right-3.5 z-20 flex size-7 items-center justify-center rounded-full border border-white/[0.18] bg-[#1a1a20] text-ink shadow-[0_4px_12px_rgba(0,0,0,0.65)] transition-all duration-150 hover:border-white/35 hover:bg-[#262630]"
+        >
+          <Icon
+            name="chevronLeft"
+            className={`size-3.5 transition-transform duration-200 ${isCompact ? 'rotate-180' : ''}`}
+          />
+        </button>
+      )}
 
-          {onToggleCollapse && (
-            <button
-              type="button"
-              data-testid="sidebar-collapse-toggle"
-              onClick={onToggleCollapse}
-              aria-label={t('nav.expandSidebar')}
-              title={t('nav.expandSidebar')}
-              className="flex size-8 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.06] text-charcoal transition-colors hover:border-white/20 hover:bg-white/[0.14] hover:text-ink"
-            >
-              <Icon name="chevronLeft" className="size-4 rotate-180" />
-            </button>
-          )}
-
-          <div className="h-px w-8 bg-white/[0.08]" aria-hidden="true" />
-        </div>
-      ) : (
-        <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-5">
-          <Link
-            to="/"
-            onClick={onNavigate}
-            aria-label={t('app.wordmark')}
-            title={t('app.wordmark')}
-            className="inline-flex min-w-0 items-center gap-3 rounded-xl transition-opacity hover:opacity-85"
+      {/* Brand header — identical height in expanded & collapsed so nav Y stays locked */}
+      <div
+        className={`flex h-[76px] shrink-0 items-center ${
+          isCompact ? 'justify-center px-3' : 'justify-between gap-2 px-4'
+        }`}
+      >
+        <Link
+          to="/"
+          onClick={onNavigate}
+          aria-label={t('app.wordmark')}
+          title={t('app.wordmark')}
+          className="inline-flex min-w-0 items-center gap-3 rounded-xl transition-opacity hover:opacity-85"
+        >
+          <span
+            className={`flex shrink-0 items-center justify-center rounded-xl border border-white/[0.13] bg-white/[0.06] text-ink ${
+              isCompact ? 'size-8' : 'size-9'
+            }`}
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-ink">
-              <Icon name="shield" className="size-[19px]" />
-            </span>
+            <Icon name="shield" className={isCompact ? 'size-[17px]' : 'size-[19px]'} />
+          </span>
+          {!isCompact && (
             <span className="truncate font-display text-[22px] font-normal uppercase leading-none tracking-[0.06em] text-ink">
               {t('app.wordmark')}
             </span>
-          </Link>
-
-          {!isMobileDrawer && onToggleCollapse && (
-            <button
-              type="button"
-              data-testid="sidebar-collapse-toggle"
-              onClick={onToggleCollapse}
-              aria-label={t('nav.collapseSidebar')}
-              title={t('nav.collapseSidebar')}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.06] text-charcoal transition-colors hover:border-white/20 hover:bg-white/[0.14] hover:text-ink"
-            >
-              <Icon name="chevronLeft" className="size-4" />
-            </button>
           )}
+        </Link>
 
-          {isMobileDrawer && onNavigate && (
-            <button
-              type="button"
-              onClick={onNavigate}
-              aria-label={t('nav.closeMenu')}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.06] text-charcoal transition-colors hover:border-white/20 hover:bg-white/[0.14] hover:text-ink"
-            >
-              <Icon name="close" className="size-4" />
-            </button>
-          )}
-        </div>
-      )}
+        {isMobileDrawer && onNavigate && (
+          <button
+            type="button"
+            onClick={onNavigate}
+            aria-label={t('nav.closeMenu')}
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.07] text-charcoal transition-colors hover:border-white/25 hover:bg-white/[0.15] hover:text-ink"
+          >
+            <Icon name="close" className="size-4" />
+          </button>
+        )}
+      </div>
 
       {/* Primary navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-1">
+      <nav className="flex-1 overflow-y-auto px-3 pt-1 pb-2">
         <ul className="space-y-1.5">
           {PRIMARY_ITEMS.map((item) => (
             <li key={item.to}>
@@ -155,7 +140,7 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
                     </span>
 
                     {!isCompact && item.badgeKey && (
-                      <span className="shrink-0 rounded-full bg-signal/22 px-2.5 py-0.5 text-[11px] font-semibold uppercase leading-tight tracking-[0.04em] text-[#ff8b92]">
+                      <span className="shrink-0 rounded-full bg-signal/24 px-2.5 py-0.5 text-[11px] font-semibold uppercase leading-tight tracking-[0.04em] text-[#ff9399]">
                         {t(item.badgeKey)}
                       </span>
                     )}
@@ -173,9 +158,9 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
           ))}
         </ul>
 
-        {/* Crisp section divider */}
+        {/* Clear section divider */}
         <div
-          className={`my-4 h-px bg-white/[0.10] ${isCompact ? 'mx-auto w-8' : 'mx-3'}`}
+          className={`my-4 h-px bg-white/[0.13] ${isCompact ? 'mx-auto w-9' : 'mx-3'}`}
           aria-hidden="true"
         />
 
@@ -188,7 +173,7 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
               title={isCompact ? (user ? accountName : t('nav.account')) : undefined}
               aria-label={isCompact ? (user ? accountName : t('nav.account')) : undefined}
               className={({ isActive }) =>
-                `group flex items-center rounded-xl text-[15px] transition-colors ${
+                `group relative flex items-center rounded-xl text-[15px] transition-colors ${
                   isCompact
                     ? 'mx-auto size-11 justify-center'
                     : 'h-11 justify-between gap-3 px-3'
@@ -206,16 +191,26 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
                     />
                     {!isCompact && <span className="truncate">{user ? accountName : t('nav.account')}</span>}
                   </span>
+
                   {!isCompact && (
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums leading-tight ${
                         totalScore > 0
-                          ? 'bg-safe/20 text-[#7ee0af]'
+                          ? isActive
+                            ? 'bg-safe/28 text-[#96f2c3] ring-1 ring-inset ring-safe/35'
+                            : 'bg-safe/20 text-[#7ee0af]'
                           : 'bg-white/[0.08] text-mute'
                       }`}
                     >
                       {totalScore}/{maxTotalScore}
                     </span>
+                  )}
+
+                  {isCompact && totalScore > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 right-2 size-1.5 rounded-full bg-safe"
+                    />
                   )}
                 </>
               )}
@@ -229,7 +224,7 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
                 onClick={handleSignOut}
                 title={isCompact ? t('account.signOut') : undefined}
                 aria-label={isCompact ? t('account.signOut') : undefined}
-                className={`group flex items-center rounded-xl text-[15px] font-normal text-mute transition-colors hover:bg-signal/15 hover:text-[#ff8b92] ${
+                className={`group flex items-center rounded-xl text-[15px] font-normal text-mute transition-colors hover:bg-signal/15 hover:text-[#ff9399] ${
                   isCompact ? 'mx-auto size-11 justify-center' : 'h-11 w-full gap-3 px-3'
                 }`}
               >
@@ -269,23 +264,30 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
         </ul>
       </nav>
 
-      {/* Bottom pinned language switcher (KK · RU · EN) — restrained dark pill hierarchy */}
-      <div className="mt-auto px-3 pt-3 pb-4">
+      {/* Bottom pinned language switcher (KK · RU · EN) with safe-area mobile clearance */}
+      <div
+        className={`mt-auto px-3.5 pt-3 ${
+          isMobileDrawer ? 'pb-[max(1.75rem,env(safe-area-inset-bottom))]' : 'pb-4'
+        }`}
+      >
         {isCompact ? (
           <button
             type="button"
             onClick={handleCycleLocale}
             aria-label={`${t('nav.languageLabel')}: ${locale.toUpperCase()}`}
             title={`${t('nav.languageLabel')}: ${locale.toUpperCase()}`}
-            className="mx-auto flex size-11 items-center justify-center rounded-xl border border-white/[0.10] bg-[#16161b] text-xs font-semibold uppercase tracking-[0.04em] text-ink transition-colors hover:border-white/20 hover:bg-[#222228]"
+            className="mx-auto flex h-12 w-12 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/[0.12] bg-[#16161b] text-ink transition-colors hover:border-white/25 hover:bg-[#222228]"
           >
-            {locale}
+            <Icon name="globe" className="size-3.5 text-mute" />
+            <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.05em]">
+              {locale}
+            </span>
           </button>
         ) : (
           <div
             role="group"
             aria-label={t('nav.languageLabel')}
-            className="grid grid-cols-3 gap-1 rounded-2xl border border-white/[0.08] bg-[#060608] p-1"
+            className="grid grid-cols-3 gap-1 rounded-2xl border border-white/[0.09] bg-[#060608] p-1"
           >
             {supportedLocales.map((code) => {
               const active = locale === code
@@ -297,7 +299,7 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
                   onClick={() => setLocale(code)}
                   className={`h-8 rounded-xl text-xs uppercase tracking-[0.04em] transition-colors ${
                     active
-                      ? 'bg-[#222228] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] ring-1 ring-inset ring-white/[0.12]'
+                      ? 'bg-[#24242b] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] ring-1 ring-inset ring-white/[0.14]'
                       : 'font-medium text-ash hover:text-ink'
                   }`}
                 >

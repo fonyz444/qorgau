@@ -182,7 +182,7 @@ const en = {
   },
 
   progressPage: {
-    eyebrow: 'TRAINING RECORD',
+    eyebrow: 'PROFILE · TRAINING RECORD',
     title: 'Your progress',
     intro: 'Track your scores across all three Qorgau simulations. Replaying a simulation updates its score.',
     totalScoreLabel: 'Total score',
