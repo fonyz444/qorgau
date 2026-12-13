@@ -19,20 +19,22 @@ function getAudioContextCtor() {
 
 /**
  * Hybrid speech hook for Live AI Scam Call:
- * - Unlocks a persistent Web Audio API AudioContext synchronously on user click so browsers
- *   never block neural WAV playback after async LLM + TTS round-trips.
- * - Routes Gemini neural WAV audio through a subtle cellular phone-line EQ chain (300-3400 Hz)
- *   for realistic incoming-call acoustics, caching decoded AudioBuffers per line.
+ * - Unlocks a persistent AudioContext with a 1-sample silent buffer synchronously on user click
+ *   so browsers never block neural WAV playback after async fetches.
+ * - Routes Gemini neural WAV audio through a subtle cellular phone-line EQ chain (280-3600 Hz),
+ *   falling back to a direct <audio> element with the same neural WAV before ever touching OS TTS.
  * - Wraps browser SpeechRecognition for microphone dictation in kk-KZ / ru-RU / en-US.
  */
 export function useSpeech({ locale = 'kk', personaId } = {}) {
   const [muted, setMuted] = useState(false)
+  const [loadingAudio, setLoadingAudio] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [listening, setListening] = useState(false)
 
   const audioCtxRef = useRef(null)
   const activeSourceRef = useRef(null)
-  const bufferCacheRef = useRef(new Map())
+  const activeHtmlAudioRef = useRef(null)
+  const rawWavCacheRef = useRef(new Map())
   const recognitionRef = useRef(null)
   const speakSeqRef = useRef(0)
 
@@ -47,11 +49,21 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     return audioCtxRef.current
   }, [])
 
-  /** Call synchronously inside click/submit handlers to keep audio unlocked across async fetches. */
+  /** Call synchronously inside click/submit handlers to unlock Web Audio across async fetches. */
   const unlockAudio = useCallback(() => {
     const ctx = ensureAudioContext()
-    if (ctx && ctx.state === 'suspended') {
+    if (!ctx) return
+    if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {})
+    }
+    try {
+      const silent = ctx.createBuffer(1, 1, 22050)
+      const src = ctx.createBufferSource()
+      src.buffer = silent
+      src.connect(ctx.destination)
+      src.start(0)
+    } catch {
+      // ignore unlock errors
     }
   }, [ensureAudioContext])
 
@@ -67,15 +79,26 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
       }
       activeSourceRef.current = null
     }
+    if (activeHtmlAudioRef.current) {
+      try {
+        activeHtmlAudioRef.current.pause()
+        activeHtmlAudioRef.current.currentTime = 0
+      } catch {
+        // ignore
+      }
+      activeHtmlAudioRef.current = null
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
+    setLoadingAudio(false)
     setSpeaking(false)
   }, [])
 
   const speakWithBrowserFallback = useCallback(
     (text, seq) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setLoadingAudio(false)
         setSpeaking(false)
         return
       }
@@ -88,6 +111,7 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
       utterance.onerror = () => {
         if (speakSeqRef.current === seq) setSpeaking(false)
       }
+      setLoadingAudio(false)
       setSpeaking(true)
       window.speechSynthesis.speak(utterance)
     },
@@ -98,7 +122,7 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     const source = ctx.createBufferSource()
     source.buffer = audioBuffer
 
-    // Realistic mobile phone-line acoustic filter (300 Hz – 3400 Hz + light voice leveling)
+    // Realistic mobile phone-line acoustic filter (280 Hz – 3600 Hz + light voice leveling)
     const highpass = ctx.createBiquadFilter()
     highpass.type = 'highpass'
     highpass.frequency.value = 280
@@ -132,6 +156,9 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     gain.connect(ctx.destination)
 
     activeSourceRef.current = source
+    setLoadingAudio(false)
+    setSpeaking(true)
+
     source.onended = () => {
       if (activeSourceRef.current === source) {
         activeSourceRef.current = null
@@ -144,6 +171,29 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     source.start(0)
   }, [])
 
+  const playHtmlWav = useCallback((wavBytes, seq) => {
+    return new Promise((resolve, reject) => {
+      const blobUrl = URL.createObjectURL(new Blob([wavBytes], { type: 'audio/wav' }))
+      const audio = new Audio(blobUrl)
+      activeHtmlAudioRef.current = audio
+      audio.onended = () => {
+        URL.revokeObjectURL(blobUrl)
+        if (activeHtmlAudioRef.current === audio) activeHtmlAudioRef.current = null
+        if (speakSeqRef.current === seq) setSpeaking(false)
+      }
+      audio.onerror = (e) => {
+        URL.revokeObjectURL(blobUrl)
+        reject(e)
+      }
+      setLoadingAudio(false)
+      setSpeaking(true)
+      audio.play().then(resolve).catch((err) => {
+        URL.revokeObjectURL(blobUrl)
+        reject(err)
+      })
+    })
+  }, [])
+
   const speak = useCallback(
     async (text, { force = false, personaIdOverride } = {}) => {
       if (!text || (!force && muted)) return
@@ -153,17 +203,11 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
       const effectivePersona = personaIdOverride ?? personaId
       const cacheKey = `${effectivePersona || 'default'}:${locale}:${trimmed}`
 
-      setSpeaking(true)
+      setLoadingAudio(true)
 
       try {
-        const ctx = ensureAudioContext()
-        if (!ctx) throw new Error('no_audio_context')
-        if (ctx.state === 'suspended') {
-          await ctx.resume()
-        }
-
-        let audioBuffer = bufferCacheRef.current.get(cacheKey)
-        if (!audioBuffer) {
+        let wavBytes = rawWavCacheRef.current.get(cacheKey)
+        if (!wavBytes) {
           let token = null
           if (supabase) {
             const { data } = await supabase.auth.getSession()
@@ -185,22 +229,48 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
           })
 
           if (!res.ok) throw new Error(`tts_http_${res.status}`)
-          const arrayBuffer = await res.arrayBuffer()
+          wavBytes = new Uint8Array(await res.arrayBuffer())
           if (speakSeqRef.current !== seq) return
-
-          audioBuffer = await ctx.decodeAudioData(arrayBuffer)
-          bufferCacheRef.current.set(cacheKey, audioBuffer)
+          rawWavCacheRef.current.set(cacheKey, wavBytes)
         }
 
         if (speakSeqRef.current !== seq) return
-        playDecodedPhoneAudio(ctx, audioBuffer, seq)
+
+        // Try Web Audio API with phone-line EQ first (pass a copy since decodeAudioData detaches the buffer).
+        const ctx = ensureAudioContext()
+        if (ctx) {
+          try {
+            if (ctx.state === 'suspended') {
+              await ctx.resume()
+            }
+            const copy = wavBytes.buffer.slice(wavBytes.byteOffset, wavBytes.byteOffset + wavBytes.byteLength)
+            const audioBuffer = await ctx.decodeAudioData(copy)
+            if (speakSeqRef.current !== seq) return
+            playDecodedPhoneAudio(ctx, audioBuffer, seq)
+            return
+          } catch {
+            // Fall back to plain HTML <audio> playing the exact same Gemini neural WAV.
+          }
+        }
+
+        if (speakSeqRef.current !== seq) return
+        await playHtmlWav(wavBytes, seq)
       } catch {
         if (speakSeqRef.current === seq) {
           speakWithBrowserFallback(trimmed, seq)
         }
       }
     },
-    [muted, locale, personaId, ensureAudioContext, playDecodedPhoneAudio, stopSpeaking, speakWithBrowserFallback],
+    [
+      muted,
+      locale,
+      personaId,
+      ensureAudioContext,
+      playDecodedPhoneAudio,
+      playHtmlWav,
+      stopSpeaking,
+      speakWithBrowserFallback,
+    ],
   )
 
   const toggleMuted = useCallback(() => {
@@ -260,7 +330,7 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
   )
 
   useEffect(() => {
-    const cache = bufferCacheRef.current
+    const cache = rawWavCacheRef.current
     return () => {
       stopSpeaking()
       stopListening()
@@ -273,6 +343,7 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
 
   return {
     muted,
+    loadingAudio,
     speaking,
     listening,
     sttSupported,

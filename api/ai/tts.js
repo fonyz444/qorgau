@@ -17,7 +17,7 @@ export async function POST(request) {
     const voiceStyle = persona?.voiceStyle || ''
     const cleanText = redactPII(body.text)
 
-    const wavBuffer = await synthesizeWav({
+    const { buffer: wavBuffer, model, ms } = await synthesizeWav({
       text: cleanText,
       voiceName,
       voiceStyle,
@@ -29,6 +29,8 @@ export async function POST(request) {
         'Content-Type': 'audio/wav',
         'Content-Length': String(wavBuffer.length),
         'Cache-Control': 'private, max-age=3600',
+        'X-TTS-Model': model,
+        'X-TTS-Ms': String(ms),
       },
     })
   })

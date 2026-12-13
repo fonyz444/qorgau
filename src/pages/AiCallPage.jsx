@@ -20,6 +20,7 @@ export default function AiCallPage() {
 
   const {
     muted,
+    loadingAudio,
     speaking,
     listening,
     sttSupported,
@@ -247,7 +248,9 @@ export default function AiCallPage() {
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface-elevated px-3 py-1.5 font-mono text-xs uppercase tracking-[0.04em] text-ink transition-colors hover:border-mute"
             >
               <Icon name={muted ? 'volumeOff' : 'volume'} className="size-4" />
-              <span className="hidden sm:inline">{muted ? t('aiCall.voiceOff') : t('aiCall.voiceOn')}</span>
+              <span className="hidden sm:inline">
+                {muted ? t('aiCall.voiceOff') : loadingAudio ? '…' : t('aiCall.voiceOn')}
+              </span>
             </button>
 
             {!finished ? (

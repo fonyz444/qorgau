@@ -84,10 +84,10 @@ export function getTtsModelCandidates() {
     ...new Set(
       [
         process.env.GEMINI_TTS_MODEL,
-        'gemini-2.5-flash-preview-tts',
-        'gemini-3.1-flash-tts-preview',
-        'gemini-3.8-flash-tts',
         'gemini-3.8-flash-lite-tts',
+        'gemini-3.8-flash-tts',
+        'gemini-3.1-flash-tts-preview',
+        'gemini-2.5-flash-preview-tts',
       ].filter(Boolean),
     ),
   ]
@@ -197,6 +197,7 @@ export async function generateStructured({
 
 /**
  * Generates neural speech audio as a standard RIFF/WAVE Buffer via Gemini TTS.
+ * Returns { buffer, model, ms }.
  */
 export async function synthesizeWav({ text, voiceName = 'Charon', voiceStyle = '' }) {
   const ai = getGeminiBetaClient()
@@ -207,6 +208,7 @@ export async function synthesizeWav({ text, voiceName = 'Charon', voiceStyle = '
 
   let lastErr = null
   for (const model of models) {
+    const t0 = Date.now()
     try {
       const response = await ai.models.generateContent({
         model,
@@ -227,10 +229,14 @@ export async function synthesizeWav({ text, voiceName = 'Charon', voiceStyle = '
       const inlineData = parts.find((part) => part?.inlineData?.data)?.inlineData
       if (inlineData?.data) {
         const sampleRate = parseSampleRate(inlineData.mimeType)
-        return pcmToWavBuffer(inlineData.data, { sampleRate })
+        const buffer = pcmToWavBuffer(inlineData.data, { sampleRate })
+        const ms = Date.now() - t0
+        console.info(`[api/gemini/tts] ok model=${model} ms=${ms} bytes=${buffer.length}`)
+        return { buffer, model, ms }
       }
     } catch (err) {
       lastErr = err
+      console.warn(`[api/gemini/tts] fail model=${model} status=${err?.status} ms=${Date.now() - t0}`)
       if (err?.status === 404 || err?.status === 400 || RETRYABLE_MODEL_STATUSES.has(err?.status)) {
         try {
           const interaction = await ai.interactions.create({
@@ -241,7 +247,10 @@ export async function synthesizeWav({ text, voiceName = 'Charon', voiceStyle = '
           const audio = interaction?.output_audio
           if (audio?.data) {
             const sampleRate = parseSampleRate(audio.mime_type)
-            return pcmToWavBuffer(audio.data, { sampleRate })
+            const buffer = pcmToWavBuffer(audio.data, { sampleRate })
+            const ms = Date.now() - t0
+            console.info(`[api/gemini/tts] ok(interactions) model=${model} ms=${ms} bytes=${buffer.length}`)
+            return { buffer, model, ms }
           }
         } catch (innerErr) {
           lastErr = innerErr
