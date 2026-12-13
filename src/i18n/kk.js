@@ -25,6 +25,11 @@ const kk = {
     progress: 'Прогресс',
     signIn: 'Кіру',
     account: 'Профиль',
+    collapseSidebar: 'Мәзірді жию',
+    expandSidebar: 'Мәзірді ашу',
+    openMenu: 'Навигация мәзірін ашу',
+    closeMenu: 'Навигация мәзірін жабу',
+    aiBadge: 'AI',
   },
 
   home: {
@@ -228,8 +233,10 @@ const kk = {
   },
 
   account: {
-    eyebrow: 'ПРОФИЛЬ · БАПТАУЛАР',
+    eyebrow: 'ПРОФИЛЬ · ПРОГРЕСС',
     title: 'Сіздің профиліңіз',
+    tabProgress: 'Прогресс',
+    tabSettings: 'Баптаулар',
     emailLabel: 'Электрондық пошта',
     displayNameLabel: 'Атыңыз',
     displayNamePlaceholder: 'Атыңызды енгізіңіз',

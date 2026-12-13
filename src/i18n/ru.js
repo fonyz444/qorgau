@@ -25,6 +25,11 @@ const ru = {
     progress: 'Прогресс',
     signIn: 'Войти',
     account: 'Профиль',
+    collapseSidebar: 'Свернуть панель',
+    expandSidebar: 'Развернуть панель',
+    openMenu: 'Открыть меню навигации',
+    closeMenu: 'Закрыть меню навигации',
+    aiBadge: 'AI',
   },
 
   home: {
@@ -228,8 +233,10 @@ const ru = {
   },
 
   account: {
-    eyebrow: 'ПРОФИЛЬ · НАСТРОЙКИ',
+    eyebrow: 'ПРОФИЛЬ · ПРОГРЕСС',
     title: 'Ваш профиль',
+    tabProgress: 'Прогресс',
+    tabSettings: 'Настройки',
     emailLabel: 'Электронная почта',
     displayNameLabel: 'Отображаемое имя',
     displayNamePlaceholder: 'Ваше имя',

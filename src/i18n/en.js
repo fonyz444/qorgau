@@ -27,7 +27,12 @@ const en = {
     check: 'Scanner',
     progress: 'Progress',
     signIn: 'Sign in',
-    account: 'Account',
+    account: 'Profile',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    aiBadge: 'AI',
   },
 
   home: {
@@ -231,8 +236,10 @@ const en = {
   },
 
   account: {
-    eyebrow: 'PROFILE · SETTINGS',
-    title: 'Your account',
+    eyebrow: 'PROFILE · PROGRESS',
+    title: 'Your profile',
+    tabProgress: 'Progress',
+    tabSettings: 'Settings',
     emailLabel: 'Email',
     displayNameLabel: 'Display name',
     displayNamePlaceholder: 'Your name',

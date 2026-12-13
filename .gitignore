@@ -12,3 +12,4 @@ npm-debug.log*
 supabase/.temp
 supabase/.branches
 coverage
+cook/
