@@ -198,16 +198,19 @@ export async function generateStructured({
 /**
  * Generates neural speech audio as a standard RIFF/WAVE Buffer via Gemini TTS.
  */
-export async function synthesizeWav({ text, voiceName = 'Charon' }) {
+export async function synthesizeWav({ text, voiceName = 'Charon', voiceStyle = '' }) {
   const ai = getGeminiBetaClient()
   const models = getTtsModelCandidates()
+  const styledPrompt = voiceStyle
+    ? `Speak the following phone call line naturally like a real human (${voiceStyle}). Read ONLY the exact text verbatim, with natural pauses and conversational rhythm:\n\n${text}`
+    : `Read the following phone call line naturally like a real human speaking on a phone, verbatim:\n\n${text}`
 
   let lastErr = null
   for (const model of models) {
     try {
       const response = await ai.models.generateContent({
         model,
-        contents: [{ role: 'user', parts: [{ text }] }],
+        contents: [{ role: 'user', parts: [{ text: styledPrompt }] }],
         config: {
           responseModalities: ['AUDIO'],
           speechConfig: {
@@ -232,7 +235,7 @@ export async function synthesizeWav({ text, voiceName = 'Charon' }) {
         try {
           const interaction = await ai.interactions.create({
             model,
-            input: text,
+            input: styledPrompt,
             response_modalities: ['audio'],
           })
           const audio = interaction?.output_audio

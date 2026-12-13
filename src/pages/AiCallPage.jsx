@@ -23,6 +23,7 @@ export default function AiCallPage() {
     speaking,
     listening,
     sttSupported,
+    unlockAudio,
     speak,
     stopSpeaking,
     toggleMuted,
@@ -35,6 +36,7 @@ export default function AiCallPage() {
   }, [session?.turns?.length])
 
   async function startCall(personaId) {
+    unlockAudio()
     setSelectedPersonaId(personaId)
     setBusy(true)
     setError('')
@@ -47,7 +49,7 @@ export default function AiCallPage() {
       setSession(data)
       const firstLine = data?.turns?.[0]?.text
       if (firstLine) {
-        speak(firstLine)
+        speak(firstLine, { personaIdOverride: personaId })
       }
     } catch (err) {
       setError(err?.message || t('aiCall.errorGeneric'))
@@ -60,6 +62,7 @@ export default function AiCallPage() {
     if (!session || busy) return
     if (!hangUp && !replyText.trim()) return
 
+    unlockAudio()
     stopSpeaking()
     stopListening()
     setBusy(true)
@@ -83,7 +86,7 @@ export default function AiCallPage() {
       setSession(data)
       const latest = data?.turns?.[data.turns.length - 1]
       if (latest && latest.role === 'caller' && data.status === 'ongoing') {
-        speak(latest.text)
+        speak(latest.text, { personaIdOverride: session.personaId })
       }
     } catch (err) {
       if (!hangUp) setReplyText(submittedText)
@@ -284,7 +287,10 @@ export default function AiCallPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => speak(turn.text, { force: true })}
+                      onClick={() => {
+                        unlockAudio()
+                        speak(turn.text, { force: true, personaIdOverride: session.personaId })
+                      }}
                       className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.04em] text-ash transition-colors hover:text-ink"
                     >
                       <Icon name="volume" className="size-3" />

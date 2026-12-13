@@ -12,30 +12,60 @@ function getSpeechRecognitionCtor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null
 }
 
+function getAudioContextCtor() {
+  if (typeof window === 'undefined') return null
+  return window.AudioContext || window.webkitAudioContext || null
+}
+
 /**
  * Hybrid speech hook for Live AI Scam Call:
- * - TTS: fetches neural WAV audio from /api/ai/tts (Gemini TTS), caching Blob URLs,
- *   and falls back automatically to browser speechSynthesis if unavailable.
- * - STT: wraps browser SpeechRecognition for microphone dictation in kk-KZ / ru-RU / en-US.
+ * - Unlocks a persistent Web Audio API AudioContext synchronously on user click so browsers
+ *   never block neural WAV playback after async LLM + TTS round-trips.
+ * - Routes Gemini neural WAV audio through a subtle cellular phone-line EQ chain (300-3400 Hz)
+ *   for realistic incoming-call acoustics, caching decoded AudioBuffers per line.
+ * - Wraps browser SpeechRecognition for microphone dictation in kk-KZ / ru-RU / en-US.
  */
 export function useSpeech({ locale = 'kk', personaId } = {}) {
   const [muted, setMuted] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [listening, setListening] = useState(false)
 
-  const audioRef = useRef(null)
-  const blobCacheRef = useRef(new Map())
+  const audioCtxRef = useRef(null)
+  const activeSourceRef = useRef(null)
+  const bufferCacheRef = useRef(new Map())
   const recognitionRef = useRef(null)
   const speakSeqRef = useRef(0)
 
   const sttSupported = Boolean(getSpeechRecognitionCtor())
 
+  const ensureAudioContext = useCallback(() => {
+    const Ctor = getAudioContextCtor()
+    if (!Ctor) return null
+    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+      audioCtxRef.current = new Ctor()
+    }
+    return audioCtxRef.current
+  }, [])
+
+  /** Call synchronously inside click/submit handlers to keep audio unlocked across async fetches. */
+  const unlockAudio = useCallback(() => {
+    const ctx = ensureAudioContext()
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {})
+    }
+  }, [ensureAudioContext])
+
   const stopSpeaking = useCallback(() => {
     speakSeqRef.current += 1
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
-      audioRef.current = null
+    if (activeSourceRef.current) {
+      try {
+        activeSourceRef.current.onended = null
+        activeSourceRef.current.stop()
+        activeSourceRef.current.disconnect()
+      } catch {
+        // ignore if already stopped
+      }
+      activeSourceRef.current = null
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
@@ -64,19 +94,76 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     [locale],
   )
 
+  const playDecodedPhoneAudio = useCallback((ctx, audioBuffer, seq) => {
+    const source = ctx.createBufferSource()
+    source.buffer = audioBuffer
+
+    // Realistic mobile phone-line acoustic filter (300 Hz – 3400 Hz + light voice leveling)
+    const highpass = ctx.createBiquadFilter()
+    highpass.type = 'highpass'
+    highpass.frequency.value = 280
+    highpass.Q.value = 0.7
+
+    const lowpass = ctx.createBiquadFilter()
+    lowpass.type = 'lowpass'
+    lowpass.frequency.value = 3600
+    lowpass.Q.value = 0.8
+
+    const presence = ctx.createBiquadFilter()
+    presence.type = 'peaking'
+    presence.frequency.value = 1400
+    presence.Q.value = 1.1
+    presence.gain.value = 2.2
+
+    const compressor = ctx.createDynamicsCompressor()
+    compressor.threshold.value = -18
+    compressor.ratio.value = 3
+    compressor.attack.value = 0.01
+    compressor.release.value = 0.15
+
+    const gain = ctx.createGain()
+    gain.gain.value = 0.95
+
+    source.connect(highpass)
+    highpass.connect(lowpass)
+    lowpass.connect(presence)
+    presence.connect(compressor)
+    compressor.connect(gain)
+    gain.connect(ctx.destination)
+
+    activeSourceRef.current = source
+    source.onended = () => {
+      if (activeSourceRef.current === source) {
+        activeSourceRef.current = null
+      }
+      if (speakSeqRef.current === seq) {
+        setSpeaking(false)
+      }
+    }
+
+    source.start(0)
+  }, [])
+
   const speak = useCallback(
-    async (text, { force = false } = {}) => {
+    async (text, { force = false, personaIdOverride } = {}) => {
       if (!text || (!force && muted)) return
       stopSpeaking()
       const seq = speakSeqRef.current
       const trimmed = text.trim().slice(0, 500)
-      const cacheKey = `${personaId || 'default'}:${locale}:${trimmed}`
+      const effectivePersona = personaIdOverride ?? personaId
+      const cacheKey = `${effectivePersona || 'default'}:${locale}:${trimmed}`
 
       setSpeaking(true)
 
       try {
-        let blobUrl = blobCacheRef.current.get(cacheKey)
-        if (!blobUrl) {
+        const ctx = ensureAudioContext()
+        if (!ctx) throw new Error('no_audio_context')
+        if (ctx.state === 'suspended') {
+          await ctx.resume()
+        }
+
+        let audioBuffer = bufferCacheRef.current.get(cacheKey)
+        if (!audioBuffer) {
           let token = null
           if (supabase) {
             const { data } = await supabase.auth.getSession()
@@ -90,33 +177,30 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
               'Content-Type': 'application/json',
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ text: trimmed, locale, personaId }),
+            body: JSON.stringify({
+              text: trimmed,
+              locale,
+              ...(effectivePersona ? { personaId: effectivePersona } : {}),
+            }),
           })
 
           if (!res.ok) throw new Error(`tts_http_${res.status}`)
-          const blob = await res.blob()
-          blobUrl = URL.createObjectURL(blob)
-          blobCacheRef.current.set(cacheKey, blobUrl)
+          const arrayBuffer = await res.arrayBuffer()
+          if (speakSeqRef.current !== seq) return
+
+          audioBuffer = await ctx.decodeAudioData(arrayBuffer)
+          bufferCacheRef.current.set(cacheKey, audioBuffer)
         }
 
         if (speakSeqRef.current !== seq) return
-
-        const audio = new Audio(blobUrl)
-        audioRef.current = audio
-        audio.onended = () => {
-          if (speakSeqRef.current === seq) setSpeaking(false)
-        }
-        audio.onerror = () => {
-          if (speakSeqRef.current === seq) speakWithBrowserFallback(trimmed, seq)
-        }
-        await audio.play()
+        playDecodedPhoneAudio(ctx, audioBuffer, seq)
       } catch {
         if (speakSeqRef.current === seq) {
           speakWithBrowserFallback(trimmed, seq)
         }
       }
     },
-    [muted, locale, personaId, stopSpeaking, speakWithBrowserFallback],
+    [muted, locale, personaId, ensureAudioContext, playDecodedPhoneAudio, stopSpeaking, speakWithBrowserFallback],
   )
 
   const toggleMuted = useCallback(() => {
@@ -176,14 +260,14 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
   )
 
   useEffect(() => {
-    const cache = blobCacheRef.current
+    const cache = bufferCacheRef.current
     return () => {
       stopSpeaking()
       stopListening()
-      for (const url of cache.values()) {
-        URL.revokeObjectURL(url)
-      }
       cache.clear()
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {})
+      }
     }
   }, [stopSpeaking, stopListening])
 
@@ -192,6 +276,7 @@ export function useSpeech({ locale = 'kk', personaId } = {}) {
     speaking,
     listening,
     sttSupported,
+    unlockAudio,
     speak,
     stopSpeaking,
     toggleMuted,

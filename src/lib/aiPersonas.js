@@ -3,6 +3,7 @@ export const AI_PERSONAS = [
     id: 'bank-security',
     icon: 'shield',
     voiceName: 'Charon',
+    voiceStyle: 'confident, polite yet subtly urgent bank call-center specialist speaking naturally on a phone line',
     callerNumber: '+7 (727) 000-49-12',
     callerName: {
       kk: '«Банктің қауіпсіздік қызметі»',
@@ -31,6 +32,7 @@ export const AI_PERSONAS = [
     id: 'telecom-sim',
     icon: 'phone',
     voiceName: 'Kore',
+    voiceStyle: 'friendly, brisk customer support operator speaking casually and persuasively over a mobile phone',
     callerNumber: '+7 705 000-81-30',
     callerName: {
       kk: '«Ұялы байланыс операторы»',
@@ -59,6 +61,7 @@ export const AI_PERSONAS = [
     id: 'courier-parcel',
     icon: 'message',
     voiceName: 'Puck',
+    voiceStyle: 'hurried, slightly impatient delivery courier speaking quickly and naturally on a phone call',
     callerNumber: '+7 707 000-23-64',
     callerName: {
       kk: '«Жеткізу қызметінің курьері»',
@@ -87,6 +90,7 @@ export const AI_PERSONAS = [
     id: 'police-investigator',
     icon: 'lock',
     voiceName: 'Fenrir',
+    voiceStyle: 'serious, firm, authoritative investigator speaking calmly and intently on a phone call',
     callerNumber: '+7 (7172) 00-19-02',
     callerName: {
       kk: '«Қаржы полициясы / Ұлттық Банк»',

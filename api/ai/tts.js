@@ -12,12 +12,15 @@ export async function POST(request) {
     const body = TtsRequestSchema.parse(await parseJsonBody(request))
     await enforceAiRateLimit(user.id, 'tts')
 
-    const voiceName = (body.personaId && getAiPersona(body.personaId)?.voiceName) || 'Charon'
+    const persona = body.personaId ? getAiPersona(body.personaId) : null
+    const voiceName = persona?.voiceName || 'Charon'
+    const voiceStyle = persona?.voiceStyle || ''
     const cleanText = redactPII(body.text)
 
     const wavBuffer = await synthesizeWav({
       text: cleanText,
       voiceName,
+      voiceStyle,
     })
 
     return new Response(wavBuffer, {
