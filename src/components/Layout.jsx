@@ -121,13 +121,13 @@ export default function Layout() {
           <main
             id="main"
             tabIndex={-1}
-            className="w-full max-w-[1600px] flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-10 lg:px-10 lg:pt-8 xl:px-12"
+            className="w-full flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-10 lg:px-10 lg:pt-8 xl:px-12"
           >
             <Outlet />
           </main>
 
           <footer className="border-t border-hairline bg-canvas/60">
-            <div className="flex w-full max-w-[1600px] flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10 xl:px-12">
+            <div className="flex w-full flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10 xl:px-12">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <p className="font-mono text-xs uppercase tracking-[0.04em] text-mute">{t('app.footerTag')}</p>
                 <Link
