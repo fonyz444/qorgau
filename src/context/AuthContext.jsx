@@ -83,16 +83,29 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async ({ nextPath = null, forceLogin = false } = {}) => {
     if (!supabase) throw new Error('Authentication is not configured')
+    if (nextPath && typeof nextPath === 'string' && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
+      try {
+        window.sessionStorage.setItem('qorgau.auth.next', nextPath)
+      } catch {
+        // ignore storage errors
+      }
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
+        ...(forceLogin ? { queryParams: { prompt: 'login' } } : {}),
       },
     })
     if (error) throw error
   }, [])
+
+  const reauthWithGoogle = useCallback(
+    async (nextPath = '/admin') => signInWithGoogle({ nextPath, forceLogin: true }),
+    [signInWithGoogle],
+  )
 
   const updateProfile = useCallback(async (updates) => {
     const data = await apiFetch('/api/profile', {
@@ -107,7 +120,7 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) return
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'global' })
     setSession(null)
     setProfile(null)
   }, [])
@@ -122,10 +135,11 @@ export function AuthProvider({ children }) {
       sendEmailCode,
       verifyEmailCode,
       signInWithGoogle,
+      reauthWithGoogle,
       updateProfile,
       signOut,
     }),
-    [session, profile, loading, sendEmailCode, verifyEmailCode, signInWithGoogle, updateProfile, signOut],
+    [session, profile, loading, sendEmailCode, verifyEmailCode, signInWithGoogle, reauthWithGoogle, updateProfile, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

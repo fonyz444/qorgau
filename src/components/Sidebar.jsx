@@ -217,6 +217,25 @@ export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigat
             </NavLink>
           </li>
 
+          {isAuthConfigured && !loading && user && profile?.isStaff && (
+            <li>
+              <NavLink
+                to="/admin"
+                onClick={onNavigate}
+                title={isCompact ? t('nav.admin') : undefined}
+                aria-label={isCompact ? t('nav.admin') : undefined}
+                className={({ isActive }) =>
+                  `group flex items-center rounded-xl text-[15px] transition-colors ${
+                    isCompact ? 'mx-auto size-11 justify-center' : 'h-11 gap-3 px-3'
+                  } ${isActive ? ACTIVE_PILL : INACTIVE_PILL}`
+                }
+              >
+                <Icon name="shield" className="size-5 shrink-0" />
+                {!isCompact && <span className="truncate">{t('nav.admin')}</span>}
+              </NavLink>
+            </li>
+          )}
+
           {isAuthConfigured && !loading && user && (
             <li>
               <button

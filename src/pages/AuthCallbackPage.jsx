@@ -15,7 +15,17 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     if (!urlError && !loading && user) {
-      navigate('/progress', { replace: true })
+      let target = '/account'
+      try {
+        const stored = window.sessionStorage.getItem('qorgau.auth.next')
+        window.sessionStorage.removeItem('qorgau.auth.next')
+        if (stored && stored.startsWith('/') && !stored.startsWith('//')) {
+          target = stored
+        }
+      } catch {
+        // ignore storage errors
+      }
+      navigate(target, { replace: true })
     }
   }, [urlError, loading, user, navigate])
 

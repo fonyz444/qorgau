@@ -1,7 +1,7 @@
 import { ProfileUpdateSchema } from '../src/lib/schemas.js'
 import { requireUser } from './_lib/auth.js'
 import { handle, HttpError, json, parseJsonBody } from './_lib/http.js'
-import { userClient } from './_lib/supabase.js'
+import { adminClient, userClient } from './_lib/supabase.js'
 
 export async function GET(request) {
   return handle(request, async () => {
@@ -21,12 +21,17 @@ export async function GET(request) {
       throw new HttpError(404, 'profile_not_found', 'User profile not found')
     }
 
+    const { data: staffRole } = await adminClient().rpc('admin_role_of', {
+      target_user_id: user.id,
+    })
+
     return json(200, {
       profile: {
         id: data.id,
         email: user.email,
         displayName: data.display_name,
         locale: data.locale,
+        isStaff: Boolean(staffRole),
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       },
@@ -51,12 +56,17 @@ export async function PATCH(request) {
       throw error
     }
 
+    const { data: staffRole } = await adminClient().rpc('admin_role_of', {
+      target_user_id: user.id,
+    })
+
     return json(200, {
       profile: {
         id: data.id,
         email: user.email,
         displayName: data.display_name,
         locale: data.locale,
+        isStaff: Boolean(staffRole),
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       },

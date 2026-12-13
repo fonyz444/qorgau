@@ -30,6 +30,7 @@ const kk = {
     openMenu: 'Навигация мәзірін ашу',
     closeMenu: 'Навигация мәзірін жабу',
     aiBadge: 'AI',
+    admin: 'Админ-панель',
   },
 
   home: {

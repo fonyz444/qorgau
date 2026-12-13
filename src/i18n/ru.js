@@ -30,6 +30,7 @@ const ru = {
     openMenu: 'Открыть меню навигации',
     closeMenu: 'Закрыть меню навигации',
     aiBadge: 'AI',
+    admin: 'Админ-панель',
   },
 
   home: {

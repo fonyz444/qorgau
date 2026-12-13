@@ -33,6 +33,7 @@ const en = {
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     aiBadge: 'AI',
+    admin: 'Admin',
   },
 
   home: {
