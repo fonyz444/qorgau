@@ -38,6 +38,10 @@ const kk = {
     intro:
       'Qorgau Алматы мен Қазақстан тұрғындарына қауіпсіз интерактивті симуляциялар мен лездік талдау арқылы фишинг хаттарды, жалған сайттарды және алаяқ қоңырауларды ажыратуға көмектеседі.',
     start: 'Оқуды бастау',
+    progressEyebrow: 'ОҚУ ПРОГРЕСІ',
+    progressCompleted: '{completed} / {total} симуляция',
+    continueTraining: 'Жалғастыру',
+    openProfileProgress: 'Профиль',
     simulationsEyebrow: 'ОҚУ МОДУЛЬДЕРІ',
     simulationsHeading: 'Үш симуляция',
     simulationsIntro: 'Әр симуляция 3 шынайы жағдайдан тұрады және шамамен 5 минут уақыт алады.',

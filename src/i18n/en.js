@@ -41,6 +41,10 @@ const en = {
     intro:
       'Qorgau helps residents of Almaty learn to recognize phishing messages, fake websites and scam calls through safe, interactive simulations with instant feedback.',
     start: 'Start learning',
+    progressEyebrow: 'TRAINING PROGRESS',
+    progressCompleted: '{completed} of {total} simulations',
+    continueTraining: 'Continue',
+    openProfileProgress: 'Profile',
     simulationsEyebrow: 'TRAINING MODULES',
     simulationsHeading: 'Three simulations',
     simulationsIntro: 'Each simulation has 3 realistic scenarios and takes about 5 minutes.',
