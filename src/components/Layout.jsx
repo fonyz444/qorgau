@@ -94,7 +94,7 @@ export default function Layout() {
         </Link>
       </header>
 
-      {/* Mobile slide-over drawer */}
+      {/* Mobile slide-over drawer — flush to viewport top/left/bottom */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label={t('nav.label')}>
           <button
@@ -103,7 +103,7 @@ export default function Layout() {
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 bg-black/75 backdrop-blur-xs"
           />
-          <div className="relative z-10 h-full p-3">
+          <div className="relative z-10 h-full">
             <Sidebar isMobileDrawer onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
