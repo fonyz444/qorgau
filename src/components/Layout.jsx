@@ -109,8 +109,8 @@ export default function Layout() {
         </div>
       )}
 
-      {/* Desktop floating sidebar + main content shell */}
-      <div className="mx-auto flex min-h-screen w-full max-w-[1440px]">
+      {/* Desktop floating sidebar (anchored left) + full-width main content shell */}
+      <div className="flex min-h-screen w-full">
         <div className="hidden shrink-0 p-4 pr-0 lg:block">
           <div className="sticky top-4 h-[calc(100vh-2rem)]">
             <Sidebar collapsed={collapsed} onToggleCollapse={handleToggleCollapse} />
@@ -121,13 +121,13 @@ export default function Layout() {
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-10 lg:px-10 lg:pt-8"
+            className="w-full max-w-[1600px] flex-1 px-4 py-8 focus:outline-none sm:px-8 sm:py-10 lg:px-10 lg:pt-8 xl:px-12"
           >
             <Outlet />
           </main>
 
           <footer className="border-t border-hairline bg-canvas/60">
-            <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+            <div className="flex w-full max-w-[1600px] flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10 xl:px-12">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <p className="font-mono text-xs uppercase tracking-[0.04em] text-mute">{t('app.footerTag')}</p>
                 <Link
