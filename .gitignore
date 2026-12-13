@@ -8,6 +8,7 @@ npm-debug.log*
 
 .vercel
 .env*
+!.env.example
 
 supabase/.temp
 supabase/.branches
