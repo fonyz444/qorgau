@@ -23,6 +23,11 @@ export default function ScenarioShell({ simulationTitle, scenarios, Renderer, on
   const bannerRef = useRef(null)
   const headingRef = useRef(null)
   const isFirstScenario = useRef(true)
+  const startedAtRef = useRef(null)
+
+  useEffect(() => {
+    startedAtRef.current = Date.now()
+  }, [])
 
   const scenario = scenarios[index]
   const currentResult = results[index] ?? null
@@ -57,8 +62,12 @@ export default function ScenarioShell({ simulationTitle, scenarios, Renderer, on
 
   function handleNext() {
     if (!currentResult) return
-    if (isLast) onFinish(results)
-    else setIndex((i) => i + 1)
+    if (isLast) {
+      const durationMs = startedAtRef.current ? Date.now() - startedAtRef.current : undefined
+      onFinish(results, { durationMs })
+    } else {
+      setIndex((i) => i + 1)
+    }
   }
 
   return (

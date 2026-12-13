@@ -93,7 +93,7 @@ export function ProgressProvider({ children }) {
     : 'idle'
 
   const saveResult = useCallback(
-    async (simulationId, score, maxScore = MAX_SIMULATION_SCORE, answers = null) => {
+    async (simulationId, score, maxScore = MAX_SIMULATION_SCORE, answers = null, durationMs = undefined) => {
       const completedAt = new Date().toISOString()
 
       if (!isSignedIn) {
@@ -116,7 +116,12 @@ export function ProgressProvider({ children }) {
         return
       }
 
-      const payload = { simulationId, locale, answers }
+      const payload = {
+        simulationId,
+        locale,
+        answers,
+        ...(typeof durationMs === 'number' && Number.isFinite(durationMs) ? { durationMs } : {}),
+      }
       try {
         const saved = await apiFetch('/api/attempts', {
           method: 'POST',

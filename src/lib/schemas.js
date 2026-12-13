@@ -116,6 +116,7 @@ export const AttemptRequestSchema = z.object({
   simulationId: ActiveSimulationIdSchema,
   locale: LocaleSchema.default('en'),
   answers: z.array(AnswerSchema).min(1).max(10),
+  durationMs: z.number().finite().nonnegative().optional(),
 })
 
 export const ProfileUpdateSchema = z

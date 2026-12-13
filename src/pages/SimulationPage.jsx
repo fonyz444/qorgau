@@ -29,11 +29,11 @@ function SimulationRun({ simulation, locale }) {
   const { scenarios, loading, isOfflineFallback } = useScenarios(simulation.id, locale)
   const title = t(`simulations.${simulation.id}.title`)
 
-  function handleFinish(finalResults) {
+  function handleFinish(finalResults, meta = {}) {
     const score = finalResults.reduce((sum, item) => sum + item.points, 0)
     const maxScore = scenarios.length > 0 ? scenarios.length * POINTS_PER_SCENARIO : MAX_SIMULATION_SCORE
     const answers = finalResults.map((item) => item.answer).filter(Boolean)
-    saveResult(simulation.id, score, maxScore, answers)
+    saveResult(simulation.id, score, maxScore, answers, meta.durationMs)
     setResults(finalResults)
     window.scrollTo(0, 0)
   }

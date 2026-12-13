@@ -3,6 +3,10 @@
   "regions": ["fra1"],
   "rewrites": [
     {
+      "source": "/api/admin/(.*)",
+      "destination": "/api/admin?__route=$1"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
