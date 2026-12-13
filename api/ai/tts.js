@@ -14,13 +14,11 @@ export async function POST(request) {
 
     const persona = body.personaId ? getAiPersona(body.personaId) : null
     const voiceName = persona?.voiceName || 'Charon'
-    const voiceStyle = persona?.voiceStyle || ''
     const cleanText = redactPII(body.text)
 
     const { buffer: wavBuffer, model, ms } = await synthesizeWav({
       text: cleanText,
       voiceName,
-      voiceStyle,
     })
 
     return new Response(wavBuffer, {
