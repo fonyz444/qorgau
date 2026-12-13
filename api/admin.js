@@ -11,6 +11,16 @@ import {
 } from './_lib/admin/content.js'
 import { listAiCallsLog, listAiUsageLog, listAuditLog, listScamChecksLog } from './_lib/admin/logs.js'
 import { assignRole, listRoles, revokeRole } from './_lib/admin/roles.js'
+import {
+  getStatsAiCalls,
+  getStatsFunnel,
+  getStatsMissedSigns,
+  getStatsOverview,
+  getStatsScanner,
+  getStatsScenarioErrors,
+  getStatsScores,
+  getStatsSkillRetention,
+} from './_lib/admin/stats.js'
 import { blockUser, getUserDetail, listUsers, unblockUser } from './_lib/admin/users.js'
 import { handle, HttpError, json } from './_lib/http.js'
 import { enforceAdminRateLimit } from './_lib/rateLimit.js'
@@ -67,6 +77,16 @@ const ROUTE_WHITELIST = [
   { pattern: /^logs\/ai-calls$/, handlers: { GET: listAiCallsLog } },
   { pattern: /^logs\/ai-usage$/, handlers: { GET: listAiUsageLog } },
   { pattern: /^logs\/audit$/, handlers: { GET: listAuditLog } },
+
+  // Analytics dashboard stats (read-only aggregates with k >= 5; moderator, admin, super_admin)
+  { pattern: /^stats\/overview$/, handlers: { GET: getStatsOverview } },
+  { pattern: /^stats\/funnel$/, handlers: { GET: getStatsFunnel } },
+  { pattern: /^stats\/scores$/, handlers: { GET: getStatsScores } },
+  { pattern: /^stats\/scenario-errors$/, handlers: { GET: getStatsScenarioErrors } },
+  { pattern: /^stats\/missed-signs$/, handlers: { GET: getStatsMissedSigns } },
+  { pattern: /^stats\/ai-calls$/, handlers: { GET: getStatsAiCalls } },
+  { pattern: /^stats\/scanner$/, handlers: { GET: getStatsScanner } },
+  { pattern: /^stats\/skill-retention$/, handlers: { GET: getStatsSkillRetention } },
 ]
 
 export function resolveAdminRoute(request) {

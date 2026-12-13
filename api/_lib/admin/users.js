@@ -283,15 +283,20 @@ export async function unblockUser(request, { params, requestId }) {
   const targetUserId = UuidSchema.parse(params.id)
 
   const db = adminClient()
-  const { data: profile, error: profErr } = await db
-    .from('profiles')
-    .select('id, blocked_at, blocked_reason')
-    .eq('id', targetUserId)
-    .maybeSingle()
+  const [{ data: profile, error: profErr }, { data: targetRoleRow, error: roleErr }] = await Promise.all([
+    db.from('profiles').select('id, blocked_at, blocked_reason').eq('id', targetUserId).maybeSingle(),
+    db.from('admin_roles').select('role').eq('user_id', targetUserId).maybeSingle(),
+  ])
 
   if (profErr) throw profErr
+  if (roleErr) throw roleErr
   if (!profile) {
     throw new HttpError(404, 'user_not_found', 'User not found')
+  }
+
+  const targetRole = targetRoleRow?.role ?? 'user'
+  if (targetRole === 'super_admin' || (targetRole === 'admin' && actor.role !== 'super_admin')) {
+    throw new HttpError(403, 'forbidden_hierarchy', 'Only super_admin can modify an admin account status')
   }
 
   const { error: updateErr } = await db

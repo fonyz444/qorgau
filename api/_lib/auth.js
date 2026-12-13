@@ -45,15 +45,15 @@ export async function requireUser(request, { client } = {}) {
       throw profileErr
     }
 
-    if (profile?.blocked_at) {
-      throw new AuthError('account_blocked', 'Your account has been suspended', 403)
-    }
-
     if (profile?.session_revoked_after && typeof data.claims.iat === 'number') {
       const revokedAtSec = Math.floor(Date.parse(profile.session_revoked_after) / 1000)
       if (Number.isFinite(revokedAtSec) && data.claims.iat < revokedAtSec) {
         throw new AuthError('session_revoked', 'Session has been revoked. Please sign in again.', 401)
       }
+    }
+
+    if (profile?.blocked_at) {
+      throw new AuthError('account_blocked', 'Your account has been suspended', 403)
     }
   }
 

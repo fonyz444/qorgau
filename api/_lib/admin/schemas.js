@@ -13,31 +13,39 @@ export const AdminRoleSchema = z.enum(['super_admin', 'admin', 'moderator'])
 export const ScenarioStatusSchema = z.enum(['draft', 'published', 'archived'])
 export const ScenarioSourceSchema = z.enum(['curated', 'ai_generated'])
 
-export const PaginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(500).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-})
+export const PaginationQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(500).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
 
 export const UsersQuerySchema = PaginationQuerySchema.extend({
   q: z.string().trim().max(100).optional().default(''),
   status: z.enum(['all', 'active', 'blocked']).optional().default('all'),
   role: z.enum(['all', 'user', 'moderator', 'admin', 'super_admin']).optional().default('all'),
-})
+}).strict()
 
-export const BlockUserSchema = z.object({
-  reason: z.string().trim().min(3).max(300),
-})
+export const BlockUserSchema = z
+  .object({
+    reason: z.string().trim().min(3).max(300),
+  })
+  .strict()
 
-export const AssignRoleSchema = z.object({
-  role: AdminRoleSchema,
-})
+export const AssignRoleSchema = z
+  .object({
+    role: AdminRoleSchema,
+  })
+  .strict()
 
-export const SimulationCreateSchema = z.object({
-  id: SlugIdSchema,
-  icon: z.string().trim().min(1).max(40),
-  enabled: z.boolean().default(true),
-  sort_order: z.number().int().min(0).max(1000).default(0),
-})
+export const SimulationCreateSchema = z
+  .object({
+    id: SlugIdSchema,
+    icon: z.string().trim().min(1).max(40),
+    enabled: z.boolean().default(true),
+    sort_order: z.number().int().min(0).max(1000).default(0),
+  })
+  .strict()
 
 export const SimulationUpdateSchema = z
   .object({
@@ -45,6 +53,7 @@ export const SimulationUpdateSchema = z
     enabled: z.boolean().optional(),
     sort_order: z.number().int().min(0).max(1000).optional(),
   })
+  .strict()
   .refine((v) => v.icon !== undefined || v.enabled !== undefined || v.sort_order !== undefined, {
     message: 'Provide at least one field to update',
   })
@@ -62,16 +71,18 @@ export const ScenariosQuerySchema = PaginationQuerySchema.extend({
   status: z.enum(['all', 'draft', 'published', 'archived']).optional().default('all'),
   source: z.enum(['all', 'curated', 'ai_generated']).optional().default('all'),
   q: z.string().trim().max(100).optional().default(''),
-})
+}).strict()
 
-export const ScenarioCreateSchema = z.object({
-  id: SlugIdSchema,
-  simulation_id: SlugIdSchema,
-  source: ScenarioSourceSchema.default('curated'),
-  status: ScenarioStatusSchema.default('draft'),
-  sort_order: z.number().int().min(0).max(1000).default(0),
-  content: LocalizedScenarioContentSchema,
-})
+export const ScenarioCreateSchema = z
+  .object({
+    id: SlugIdSchema,
+    simulation_id: SlugIdSchema,
+    source: ScenarioSourceSchema.default('curated'),
+    status: ScenarioStatusSchema.default('draft'),
+    sort_order: z.number().int().min(0).max(1000).default(0),
+    content: LocalizedScenarioContentSchema,
+  })
+  .strict()
 
 export const ScenarioUpdateSchema = z
   .object({
@@ -80,6 +91,7 @@ export const ScenarioUpdateSchema = z
     sort_order: z.number().int().min(0).max(1000).optional(),
     content: LocalizedScenarioContentSchema.optional(),
   })
+  .strict()
   .refine(
     (v) =>
       v.simulation_id !== undefined ||
@@ -104,15 +116,34 @@ export const LogsQuerySchema = PaginationQuerySchema.extend({
   action: z.string().trim().max(80).optional().default(''),
   from: IsoDateTimeOptional,
   to: IsoDateTimeOptional,
-})
+}).strict()
 
-export const StatsFilterQuerySchema = z.object({
-  period: z.enum(['7d', '30d', '90d', 'all', 'custom']).optional().default('30d'),
-  from: IsoDateTimeOptional,
-  to: IsoDateTimeOptional,
-  locale: z.enum(['all', 'kk', 'ru', 'en']).optional().default('all'),
-  simulationId: z.enum(['all', 'phishing', 'fake-website', 'scam-call']).optional().default('all'),
-})
+export const StatsFilterQuerySchema = z
+  .object({
+    period: z.enum(['7d', '30d', '90d', 'all', 'custom']).optional().default('30d'),
+    from: IsoDateTimeOptional,
+    to: IsoDateTimeOptional,
+    locale: z.enum(['all', 'kk', 'ru', 'en']).optional().default('all'),
+    simulationId: z.enum(['all', 'phishing', 'fake-website', 'scam-call']).optional().default('all'),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.period === 'custom') {
+      if (!val.from || !val.to) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['from'],
+          message: 'Custom period requires both from and to ISO dates',
+        })
+      } else if (Date.parse(val.from) > Date.parse(val.to)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['to'],
+          message: 'End date must be after start date',
+        })
+      }
+    }
+  })
 
 export function parseQuery(request, schema) {
   const url = new URL(request.url)

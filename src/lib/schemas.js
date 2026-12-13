@@ -105,25 +105,30 @@ export const ScenarioSchema = z.discriminatedUnion('type', [
   ScamCallScenarioSchema,
 ])
 
-export const AnswerSchema = z.object({
-  scenarioId: z.string().min(1).max(100),
-  optionIndex: z.number().int().min(0).max(9).optional(),
-  flaggedIds: z.array(z.string().min(1).max(60)).max(30).optional(),
-  replyPath: z.array(z.number().int().min(0).max(5)).max(20).optional(),
-})
+export const AnswerSchema = z
+  .object({
+    scenarioId: z.string().min(1).max(100),
+    optionIndex: z.number().int().min(0).max(9).optional(),
+    flaggedIds: z.array(z.string().min(1).max(60)).max(30).optional(),
+    replyPath: z.array(z.number().int().min(0).max(5)).max(20).optional(),
+  })
+  .strict()
 
-export const AttemptRequestSchema = z.object({
-  simulationId: ActiveSimulationIdSchema,
-  locale: LocaleSchema.default('en'),
-  answers: z.array(AnswerSchema).min(1).max(10),
-  durationMs: z.number().finite().nonnegative().optional(),
-})
+export const AttemptRequestSchema = z
+  .object({
+    simulationId: ActiveSimulationIdSchema,
+    locale: LocaleSchema.default('en'),
+    answers: z.array(AnswerSchema).min(1).max(10),
+    durationMs: z.number().finite().nonnegative().optional(),
+  })
+  .strict()
 
 export const ProfileUpdateSchema = z
   .object({
     display_name: z.string().trim().min(1).max(40).optional(),
     locale: LocaleSchema.optional(),
   })
+  .strict()
   .refine((data) => data.display_name !== undefined || data.locale !== undefined, {
     message: 'Provide at least display_name or locale',
   })
