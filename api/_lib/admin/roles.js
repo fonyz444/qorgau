@@ -2,11 +2,13 @@ import { HttpError, json, parseJsonBody } from '../http.js'
 import { enforceAdminRateLimit } from '../rateLimit.js'
 import { adminClient } from '../supabase.js'
 import { writeAdminAuditLog } from './audit.js'
-import { parseAdminEmails, requireRole, revokeUserSessions } from './auth.js'
+import { requireRole, revokeUserSessions } from './auth.js'
 import { AssignRoleSchema, UuidSchema } from './schemas.js'
 
 export async function listRoles(request, { requestId }) {
-  const actor = await requireRole(request, ['super_admin', 'admin'])
+  // Strictly super_admin ONLY: never expose other admins' roles to non-super_admin
+  // and NEVER return ADMIN_EMAILS or an allowlist membership oracle.
+  const actor = await requireRole(request, ['super_admin'])
   await enforceAdminRateLimit(actor.id, 'admin_read')
 
   const db = adminClient()
@@ -17,21 +19,18 @@ export async function listRoles(request, { requestId }) {
 
   if (error) throw error
 
-  const allowlist = parseAdminEmails(process.env.ADMIN_EMAILS)
   const items = await Promise.all(
     (rows ?? []).map(async (row) => {
       const [{ data: authData }, { data: profile }] = await Promise.all([
         db.auth.admin.getUserById(row.user_id),
         db.from('profiles').select('display_name, blocked_at').eq('id', row.user_id).maybeSingle(),
       ])
-      const email = authData?.user?.email ?? null
       return {
         userId: row.user_id,
-        email,
+        email: authData?.user?.email ?? null,
         displayName: profile?.display_name ?? null,
         role: row.role,
         grantedBy: row.granted_by,
-        inAllowlist: Boolean(email && allowlist.has(email.toLowerCase())),
         blockedAt: profile?.blocked_at ?? null,
         createdAt: row.created_at,
         updatedAt: row.updated_at,

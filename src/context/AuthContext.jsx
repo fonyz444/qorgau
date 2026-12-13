@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../lib/api.js'
+import { sanitizePostAuthRedirect } from '../lib/authRedirect.js'
 import { isAuthConfigured, supabase } from '../lib/supabaseClient.js'
 
 const AuthContext = createContext(null)
@@ -85,11 +86,14 @@ export function AuthProvider({ children }) {
 
   const signInWithGoogle = useCallback(async ({ nextPath = null, forceLogin = false } = {}) => {
     if (!supabase) throw new Error('Authentication is not configured')
-    if (nextPath && typeof nextPath === 'string' && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
-      try {
-        window.sessionStorage.setItem('qorgau.auth.next', nextPath)
-      } catch {
-        // ignore storage errors
+    if (nextPath) {
+      const safeNext = sanitizePostAuthRedirect(nextPath)
+      if (safeNext.startsWith('/admin')) {
+        try {
+          window.sessionStorage.setItem('qorgau.auth.next', safeNext)
+        } catch {
+          // ignore storage errors
+        }
       }
     }
     const { error } = await supabase.auth.signInWithOAuth({

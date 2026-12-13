@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLocale } from '../context/LocaleContext.jsx'
+import { sanitizePostAuthRedirect } from '../lib/authRedirect.js'
 
 export default function AuthCallbackPage() {
   const { user, loading } = useAuth()
@@ -19,9 +20,7 @@ export default function AuthCallbackPage() {
       try {
         const stored = window.sessionStorage.getItem('qorgau.auth.next')
         window.sessionStorage.removeItem('qorgau.auth.next')
-        if (stored && stored.startsWith('/') && !stored.startsWith('//')) {
-          target = stored
-        }
+        target = sanitizePostAuthRedirect(stored)
       } catch {
         // ignore storage errors
       }

@@ -16,7 +16,7 @@ const NAV_GROUPS = [
       { to: '/admin/users', label: 'Пользователи', icon: 'users', roles: ['super_admin', 'admin'] },
       { to: '/admin/content', label: 'Контент и модерация', icon: 'layers', roles: ['super_admin', 'admin', 'moderator'] },
       { to: '/admin/logs', label: 'Логи и аудит', icon: 'fileText', roles: ['super_admin', 'admin'] },
-      { to: '/admin/roles', label: 'Роли доступа', icon: 'key', roles: ['super_admin', 'admin'] },
+      { to: '/admin/roles', label: 'Роли доступа', icon: 'key', roles: ['super_admin'] },
     ],
   },
 ]

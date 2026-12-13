@@ -66,12 +66,11 @@ export default function AdminRolesPage({ admin, onApiError }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.06em] text-mute">RBAC · ADMIN_ROLES + ADMIN_EMAILS</p>
+        <p className="font-mono text-xs uppercase tracking-[0.06em] text-mute">RBAC · SUPER ADMIN ONLY</p>
         <h1 className="mt-2 font-display text-4xl font-normal leading-none text-ink">Роли доступа</h1>
         <p className="mt-2 max-w-2xl text-sm text-charcoal">
-          Назначать и отзывать роли может только <code className="font-mono text-xs text-ink">super_admin</code> с
-          подтверждённым Google re-auth. Для входа в админку email также должен быть добавлен в переменную окружения{' '}
-          <code className="font-mono text-xs text-ink">ADMIN_EMAILS</code>.
+          Управление ролями доступно только <code className="font-mono text-xs text-ink">super_admin</code> с
+          подтверждённым Google re-auth. При изменении роли все активные сессии сотрудника немедленно отзываются.
         </p>
       </div>
 
@@ -136,7 +135,7 @@ export default function AdminRolesPage({ admin, onApiError }) {
               <tr>
                 <th className="px-4 py-3">Сотрудник</th>
                 <th className="px-4 py-3">Роль</th>
-                <th className="px-4 py-3">ADMIN_EMAILS</th>
+                <th className="px-4 py-3">Статус</th>
                 <th className="px-4 py-3 text-right">Действия</th>
               </tr>
             </thead>
@@ -161,11 +160,7 @@ export default function AdminRolesPage({ admin, onApiError }) {
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
-                      {r.inAllowlist ? (
-                        <Badge variant="success">В allowlist</Badge>
-                      ) : (
-                        <Badge variant="danger">Нет в ADMIN_EMAILS</Badge>
-                      )}
+                      {r.blockedAt ? <Badge variant="danger">Заблокирован</Badge> : <Badge variant="success">Активен</Badge>}
                     </td>
                     <td className="px-4 py-3 text-right">
                       {isSuperAdmin && r.userId !== admin.id ? (

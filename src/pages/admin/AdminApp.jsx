@@ -238,7 +238,7 @@ export default function AdminApp() {
         <Route
           path="roles"
           element={
-            isAdmin ? (
+            admin.role === 'super_admin' ? (
               <AdminRolesPage admin={admin} onApiError={handleApiError} />
             ) : (
               <Navigate to="/admin" replace />
