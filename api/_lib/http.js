@@ -52,7 +52,7 @@ export async function handle(request, fn) {
       })
     }
     if (err instanceof AuthError) {
-      return json(401, { error: err.code, message: err.message, requestId })
+      return json(err.status || 401, { error: err.code, message: err.message, requestId })
     }
     if (err instanceof GradingError) {
       return json(422, { error: err.code, message: err.message, requestId })
