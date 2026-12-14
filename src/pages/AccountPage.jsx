@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import AttemptHistoryPanel from '../components/AttemptHistoryPanel.jsx'
 import Icon from '../components/Icon.jsx'
 import ProgressPanel from '../components/ProgressPanel.jsx'
+import VulnerabilityProfilePanel from '../components/VulnerabilityProfilePanel.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLocale } from '../context/LocaleContext.jsx'
+import { useProgress } from '../context/ProgressContext.jsx'
+import { apiFetch } from '../lib/api.js'
 
 const LOCALE_OPTIONS = [
   { value: 'kk', labelKey: 'account.localeKk' },
@@ -13,16 +17,62 @@ const LOCALE_OPTIONS = [
 ]
 
 export default function AccountPage() {
-  const { user, profile, updateProfile, signOut } = useAuth()
+  const { user, session, profile, updateProfile, signOut } = useAuth()
   const { locale: activeLocale, setLocale, t } = useLocale()
+  const { totalScore, completedCount } = useProgress()
   const navigate = useNavigate()
 
-  const [tab, setTab] = useState('progress') // 'progress' | 'settings'
+  const [tab, setTab] = useState('progress') // 'progress' | 'history' | 'settings'
   const [draftName, setDraftName] = useState(null)
   const [draftLocale, setDraftLocale] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
+
+  const [reloadNonce, setReloadNonce] = useState(0)
+  const [insightsState, setInsightsState] = useState({
+    key: null,
+    data: null,
+    error: '',
+  })
+
+  const accessToken = session?.access_token ?? null
+  const fetchKey = accessToken ? `${user?.id || ''}:${totalScore}:${completedCount}:${reloadNonce}` : null
+
+  useEffect(() => {
+    if (!accessToken || !fetchKey) return undefined
+    let active = true
+    const currentKey = fetchKey
+
+    apiFetch('/api/attempts', { token: accessToken })
+      .then((res) => {
+        if (active) {
+          setInsightsState({ key: currentKey, data: res, error: '' })
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setInsightsState({
+            key: currentKey,
+            data: null,
+            error: err?.message || 'Failed to load vulnerability profile',
+          })
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [accessToken, fetchKey])
+
+  const retryInsights = useCallback(() => {
+    setReloadNonce((n) => n + 1)
+  }, [])
+
+  const insightsLoading = Boolean(fetchKey && insightsState.key !== fetchKey)
+  const insightsData = insightsState.data
+  const insightsError = insightsState.key === fetchKey ? insightsState.error : ''
+  const historyCount = insightsData?.history?.length ?? 0
 
   const displayName = draftName ?? profile?.displayName ?? user?.email?.split('@')[0] ?? ''
   const locale = draftLocale ?? profile?.locale ?? activeLocale
@@ -53,8 +103,8 @@ export default function AccountPage() {
 
   return (
     <div className="space-y-8">
-      {/* Compact profile header + tab switch */}
-      <div className="flex flex-col gap-5 border-b border-hairline-strong pb-6 sm:flex-row sm:items-end sm:justify-between">
+      {/* Compact profile header + 3-tab switch */}
+      <div className="flex flex-col gap-5 border-b border-hairline-strong pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex items-center gap-4">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-hairline-strong bg-surface-card text-ink">
             <Icon name="user" className="size-7" />
@@ -71,30 +121,48 @@ export default function AccountPage() {
         <div
           role="tablist"
           aria-label={t('account.title')}
-          className="inline-flex rounded-xl border border-hairline-strong bg-surface-card p-1 self-start sm:self-auto"
+          className="inline-flex flex-wrap gap-1 self-start rounded-xl border border-hairline-strong bg-surface-card p-1 lg:self-auto"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'progress'}
             onClick={() => setTab('progress')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              tab === 'progress'
-                ? 'bg-primary text-primary-on'
-                : 'text-mute hover:text-ink'
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              tab === 'progress' ? 'bg-primary text-primary-on' : 'text-mute hover:text-ink'
             }`}
           >
+            <Icon name="shield" className="size-4" />
             {t('account.tabProgress')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'history'}
+            onClick={() => setTab('history')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              tab === 'history' ? 'bg-primary text-primary-on' : 'text-mute hover:text-ink'
+            }`}
+          >
+            <Icon name="fileText" className="size-4" />
+            <span>{t('account.tabHistory')}</span>
+            {historyCount > 0 && (
+              <span
+                className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                  tab === 'history' ? 'bg-black/15 text-primary-on' : 'bg-surface-elevated text-mute'
+                }`}
+              >
+                {historyCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'settings'}
             onClick={() => setTab('settings')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              tab === 'settings'
-                ? 'bg-primary text-primary-on'
-                : 'text-mute hover:text-ink'
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              tab === 'settings' ? 'bg-primary text-primary-on' : 'text-mute hover:text-ink'
             }`}
           >
             <Icon name="settings" className="size-4" />
@@ -103,9 +171,31 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {tab === 'progress' ? (
-        <ProgressPanel showHeader={false} />
-      ) : (
+      {tab === 'progress' && (
+        <div className="space-y-10">
+          <VulnerabilityProfilePanel
+            profile={insightsData?.profile ?? null}
+            scamChecksSummary={insightsData?.scamChecksSummary ?? null}
+            loading={insightsLoading}
+            error={insightsError}
+            onRetry={retryInsights}
+          />
+          <div className="border-t border-hairline-strong pt-8">
+            <ProgressPanel showHeader={false} />
+          </div>
+        </div>
+      )}
+
+      {tab === 'history' && (
+        <AttemptHistoryPanel
+          history={insightsData?.history ?? []}
+          loading={insightsLoading}
+          error={insightsError}
+          onRetry={retryInsights}
+        />
+      )}
+
+      {tab === 'settings' && (
         <form
           onSubmit={handleSave}
           className="max-w-xl space-y-6 rounded-xl border border-hairline-strong bg-surface-card p-6 sm:p-7"
