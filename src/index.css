@@ -64,6 +64,15 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-deep) inset;
+    transition: background-color 9999s ease-out 0s;
+    caret-color: var(--color-ink);
+  }
 }
 
 /* Forensic graphic motifs from QORGAU design kit */

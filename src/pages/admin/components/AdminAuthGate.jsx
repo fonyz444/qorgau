@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from '../../../components/Icon.jsx'
 import Button from '../../../components/ui/Button.jsx'
 import { useAuth } from '../../../context/AuthContext.jsx'
@@ -89,11 +90,17 @@ export default function AdminAuthGate({ user, errorCode, errorMessage, pathname,
 
   async function handlePasswordSubmit(e) {
     e.preventDefault()
-    if (!email.trim() || !password) return
+    const formData = new FormData(e.currentTarget)
+    const submittedEmail = String(formData.get('email') ?? email).trim()
+    const submittedPassword = String(formData.get('password') ?? password)
+    if (!submittedEmail || !submittedPassword) {
+      setLocalError('Введите email и пароль.')
+      return
+    }
     setBusy(true)
     setLocalError('')
     try {
-      await signInWithPassword(email, password)
+      await signInWithPassword(submittedEmail, submittedPassword)
       setPassword('')
       onSessionUpdated()
     } catch (err) {
@@ -352,13 +359,14 @@ export default function AdminAuthGate({ user, errorCode, errorMessage, pathname,
             </label>
             <input
               id="admin-login-email"
+              name="email"
               type="email"
               required
               autoComplete="username"
               placeholder="admin@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-hairline-strong bg-surface-deep px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
+              className="w-full rounded-xl border border-hairline-strong bg-surface-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-stone outline-none transition-colors focus:border-ink"
             />
           </div>
 
@@ -380,17 +388,18 @@ export default function AdminAuthGate({ user, errorCode, errorMessage, pathname,
             </div>
             <input
               id="admin-login-password"
+              name="password"
               type={showPassword ? 'text' : 'password'}
               required
               autoComplete="current-password"
-              placeholder="••••••••••••"
+              placeholder="Введите пароль"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-hairline-strong bg-surface-deep px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
+              className="w-full rounded-xl border border-hairline-strong bg-surface-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-stone outline-none transition-colors focus:border-ink"
             />
           </div>
 
-          <Button type="submit" variant="primary" className="w-full" disabled={busy || !email.trim() || !password}>
+          <Button type="submit" variant="primary" className="w-full" disabled={busy}>
             {busy ? 'Вход…' : 'Войти по паролю и 2FA'}
           </Button>
         </form>
@@ -401,13 +410,17 @@ export default function AdminAuthGate({ user, errorCode, errorMessage, pathname,
           <div className="h-px flex-1 bg-hairline" />
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Button type="button" variant="secondary" className="flex-1" disabled={busy} onClick={handleGoogleLogin}>
+        <div className="space-y-3">
+          <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={handleGoogleLogin}>
             Войти через Google
           </Button>
-          <Button to="/" variant="secondary" className="flex-1">
+          <Link
+            to="/"
+            className="flex items-center justify-center gap-1.5 py-1 text-xs text-mute transition-colors hover:text-ink"
+          >
+            <Icon name="arrowLeft" className="size-3.5" />
             На главную
-          </Button>
+          </Link>
         </div>
       </div>
     </div>
