@@ -34,7 +34,7 @@ function formatTimeShort(iso) {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
-export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onReauth, children }) {
+export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onReauth, onOpenSecurity, children }) {
   const { signOut } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -221,12 +221,21 @@ export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onRe
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={onOpenSecurity}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface-elevated px-3 font-mono text-[11px] uppercase tracking-[0.04em] text-charcoal transition-colors hover:border-mute hover:text-ink"
+                  title="Задать пароль для входа в админку и настроить Google Authenticator (2FA)"
+                >
+                  <Icon name="key" className="size-3.5" />
+                  Пароль и 2FA
+                </button>
+                <button
+                  type="button"
                   onClick={() => onReauth(pathname)}
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface-elevated px-3 font-mono text-[11px] uppercase tracking-[0.04em] text-charcoal transition-colors hover:border-mute hover:text-ink"
-                  title="Обновить Google-вход для опасных действий (re-auth)"
+                  title="Обновить подтверждение для опасных действий (re-auth)"
                 >
                   <Icon name="refresh" className="size-3.5" />
-                  Google Re-auth
+                  {admin.hasMfa || admin.authMethod === 'password' ? '2FA Re-auth' : 'Google Re-auth'}
                 </button>
               </div>
             </div>
@@ -247,7 +256,7 @@ export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onRe
                     className="h-9 px-3.5 text-xs"
                     onClick={() => onReauth(pathname)}
                   >
-                    Подтвердить через Google
+                    {admin.hasMfa || admin.authMethod === 'password' ? 'Подтвердить кодом 2FA' : 'Подтвердить через Google'}
                   </Button>
                   <button
                     type="button"

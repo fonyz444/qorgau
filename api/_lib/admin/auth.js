@@ -4,7 +4,15 @@ import { adminClient } from '../supabase.js'
 
 export const ADMIN_ROLES = Object.freeze(['super_admin', 'admin', 'moderator'])
 
-const MFA_AMR_METHODS = new Set(['totp', 'mfa/totp', 'webauthn', 'recovery', 'mfa/webauthn'])
+const MFA_AMR_METHODS = new Set([
+  'totp',
+  'mfa/totp',
+  'webauthn',
+  'mfa/webauthn',
+  'recovery',
+  'mfa/recovery_code',
+  'mfa/phone',
+])
 
 function clampInt(raw, min, max, fallback) {
   const parsed = Number.parseInt(String(raw ?? ''), 10)
@@ -52,6 +60,29 @@ export function getLatestPrimaryAmr(claims) {
 }
 
 /**
+ * Finds the most recent MFA step-up entry (e.g. `totp`, `mfa/totp`, `mfa/webauthn`) in JWT `amr`.
+ */
+export function getLatestMfaAmr(claims) {
+  const amr = Array.isArray(claims?.amr) ? claims.amr : []
+  let latest = null
+
+  for (const entry of amr) {
+    if (!entry || typeof entry !== 'object') continue
+    const method = typeof entry.method === 'string' ? entry.method.toLowerCase().trim() : ''
+    if (!method || !MFA_AMR_METHODS.has(method)) continue
+
+    const ts = typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp) ? entry.timestamp : null
+    if (ts === null) continue
+
+    if (!latest || ts > latest.timestamp) {
+      latest = { method, timestamp: ts }
+    }
+  }
+
+  return latest
+}
+
+/**
  * Pure policy evaluation for admin access (deny by default).
  * Designed for direct Vitest verification across all role/MFA/AMR/TTL combinations.
  */
@@ -85,61 +116,72 @@ export function evaluateAdminPolicy({
 
   const claims = user?.claims ?? {}
 
-  // 4. Compensating control: latest sign-in method in `amr` MUST be Google OAuth.
-  // Never authorize based on linked identity lists alone: email OTP / password logins are
-  // always rejected even if the account also has a linked Google identity.
+  // 4. Primary authentication method check (strictly by latest primary `amr`, never linked identities):
+  //    - `oauth` (Google only): allowed with aal1 when REQUIRE_MFA=false, or aal2 when REQUIRE_MFA=true.
+  //    - `password`: ALWAYS requires verified MFA (`aal2` + MFA factor in `amr`), even if REQUIRE_MFA=false.
+  //    - `otp` / `magiclink` / non-Google OAuth: always rejected.
   const latestPrimaryAmr = getLatestPrimaryAmr(claims)
-  if (!latestPrimaryAmr || latestPrimaryAmr.method !== 'oauth') {
+  const latestMfaAmr = getLatestMfaAmr(claims)
+  const aal = typeof claims.aal === 'string' ? claims.aal.toLowerCase().trim() : 'aal1'
+  const requireMfa = String(env.REQUIRE_MFA ?? 'false').toLowerCase() === 'true'
+
+  if (!latestPrimaryAmr || (latestPrimaryAmr.method !== 'oauth' && latestPrimaryAmr.method !== 'password')) {
     throw new HttpError(
       403,
       'google_oauth_required',
-      'Admin access requires signing in directly with Google OAuth',
+      'Admin access requires Password + 2FA (TOTP) or Google OAuth',
     )
   }
 
-  // If GoTrue includes `provider` directly on the latest `amr` entry, require it to be `google`.
-  // Otherwise (standard Supabase JWT `{ method: "oauth", timestamp }`), verify the OAuth provider
-  // is strictly `google` (no other OAuth providers such as github/apple).
-  if (latestPrimaryAmr.provider) {
-    if (latestPrimaryAmr.provider !== 'google') {
-      throw new HttpError(
-        403,
-        'google_oauth_required',
-        'Admin access requires signing in directly with Google OAuth',
-      )
-    }
-  } else {
-    const claimProvider =
-      typeof claims?.app_metadata?.provider === 'string'
-        ? claims.app_metadata.provider.toLowerCase().trim()
-        : null
-    const rawProviders = Array.isArray(claims?.app_metadata?.providers)
-      ? claims.app_metadata.providers.map((p) => String(p).toLowerCase().trim())
-      : claimProvider
-        ? [claimProvider]
-        : []
-    const oauthProviders = rawProviders.filter((p) => p !== 'email' && p !== 'phone')
-    if (oauthProviders.length !== 1 || oauthProviders[0] !== 'google') {
-      throw new HttpError(
-        403,
-        'google_oauth_required',
-        'Admin access requires signing in directly with Google OAuth',
-      )
+  if (latestPrimaryAmr.method === 'oauth') {
+    // If GoTrue includes `provider` directly on the latest `amr` entry, require it to be `google`.
+    // Otherwise (standard Supabase JWT `{ method: "oauth", timestamp }`), verify the OAuth provider
+    // is strictly `google` (no other OAuth providers such as github/apple).
+    if (latestPrimaryAmr.provider) {
+      if (latestPrimaryAmr.provider !== 'google') {
+        throw new HttpError(
+          403,
+          'google_oauth_required',
+          'Admin access requires Password + 2FA (TOTP) or Google OAuth',
+        )
+      }
+    } else {
+      const claimProvider =
+        typeof claims?.app_metadata?.provider === 'string'
+          ? claims.app_metadata.provider.toLowerCase().trim()
+          : null
+      const rawProviders = Array.isArray(claims?.app_metadata?.providers)
+        ? claims.app_metadata.providers.map((p) => String(p).toLowerCase().trim())
+        : claimProvider
+          ? [claimProvider]
+          : []
+      const oauthProviders = rawProviders.filter((p) => p !== 'email' && p !== 'phone')
+      if (oauthProviders.length !== 1 || oauthProviders[0] !== 'google') {
+        throw new HttpError(
+          403,
+          'google_oauth_required',
+          'Admin access requires Password + 2FA (TOTP) or Google OAuth',
+        )
+      }
     }
   }
 
-  // 5. MFA switch: when REQUIRE_MFA=true, reject aal1 sessions and require aal2.
-  const requireMfa = String(env.REQUIRE_MFA ?? 'false').toLowerCase() === 'true'
-  const aal = typeof claims.aal === 'string' ? claims.aal.toLowerCase().trim() : 'aal1'
-  if (requireMfa && aal !== 'aal2') {
+  // 5. MFA check:
+  //    - Password logins ALWAYS require aal2 + an MFA entry in `amr` (no password-only bypass).
+  //    - When REQUIRE_MFA=true, Google OAuth logins also require aal2.
+  const isPasswordLogin = latestPrimaryAmr.method === 'password'
+  const hasVerifiedMfa = aal === 'aal2' && (!isPasswordLogin || Boolean(latestMfaAmr))
+  if ((isPasswordLogin || requireMfa) && !hasVerifiedMfa) {
     throw new HttpError(
       403,
       'mfa_required',
-      'Multi-factor authentication (AAL2) is required to access the admin panel',
+      isPasswordLogin
+        ? 'Multi-factor authentication (TOTP / AAL2) is required for password admin login'
+        : 'Multi-factor authentication (AAL2) is required to access the admin panel',
     )
   }
 
-  // 6. Short admin session TTL (30–60 minutes, default 45) based on actual OAuth login timestamp.
+  // 6. Short admin session TTL (30–60 minutes, default 45) anchored to primary sign-in timestamp.
   const nowSec = Math.floor(nowMs / 1000)
   const ttlMinutes = clampInt(env.ADMIN_SESSION_TTL_MINUTES, 30, 60, 45)
   const authAgeSec = nowSec - latestPrimaryAmr.timestamp
@@ -148,18 +190,25 @@ export function evaluateAdminPolicy({
     throw new HttpError(
       401,
       'admin_session_expired',
-      `Admin session exceeded ${ttlMinutes}-minute limit. Please sign in with Google again.`,
+      `Admin session exceeded ${ttlMinutes}-minute limit. Please sign in again.`,
       { ttlMinutes },
     )
   }
 
   // 7. Re-authentication check for dangerous actions (delete, role change, block/unblock).
+  //    A fresh TOTP verification (aal2) satisfies re-auth just like a fresh Google OAuth sign-in.
   const reauthMaxMinutes = clampInt(env.ADMIN_REAUTH_MAX_AGE_MINUTES, 1, 15, 5)
-  if (requireReauth && authAgeSec > reauthMaxMinutes * 60) {
+  const latestReauthTs =
+    aal === 'aal2' && latestMfaAmr
+      ? Math.max(latestPrimaryAmr.timestamp, latestMfaAmr.timestamp)
+      : latestPrimaryAmr.timestamp
+  const reauthAgeSec = nowSec - latestReauthTs
+
+  if (requireReauth && (reauthAgeSec < -300 || reauthAgeSec > reauthMaxMinutes * 60)) {
     throw new HttpError(
       403,
       'reauth_required',
-      `Recent Google re-authentication (within ${reauthMaxMinutes} min) is required for this action.`,
+      `Recent re-authentication (within ${reauthMaxMinutes} min) via 2FA code or Google is required for this action.`,
       { maxAgeMinutes: reauthMaxMinutes },
     )
   }
@@ -169,9 +218,11 @@ export function evaluateAdminPolicy({
     email,
     role: dbRole,
     aal,
+    authMethod: latestPrimaryAmr.method,
+    hasMfa: Boolean(latestMfaAmr),
     authTimestamp: latestPrimaryAmr.timestamp,
     sessionExpiresAt: new Date((latestPrimaryAmr.timestamp + ttlMinutes * 60) * 1000).toISOString(),
-    reauthValidUntil: new Date((latestPrimaryAmr.timestamp + reauthMaxMinutes * 60) * 1000).toISOString(),
+    reauthValidUntil: new Date((latestReauthTs + reauthMaxMinutes * 60) * 1000).toISOString(),
     requireMfa,
   }
 }

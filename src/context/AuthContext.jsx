@@ -84,6 +84,77 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
+  const signInWithPassword = useCallback(async (email, password) => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
+    if (error) throw error
+    if (data?.session) {
+      setSession(data.session)
+    }
+    return data
+  }, [])
+
+  const updatePassword = useCallback(async (newPassword) => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) throw error
+    return data
+  }, [])
+
+  const listMfaFactors = useCallback(async () => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const { data, error } = await supabase.auth.mfa.listFactors()
+    if (error) throw error
+    return data
+  }, [])
+
+  const enrollTotp = useCallback(async (friendlyName = 'QORGAU Admin') => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const { data: existing } = await supabase.auth.mfa.listFactors()
+    const staleUnverified = (existing?.all ?? []).filter(
+      (f) => f.factor_type === 'totp' && f.status === 'unverified',
+    )
+    for (const stale of staleUnverified) {
+      try {
+        await supabase.auth.mfa.unenroll({ factorId: stale.id })
+      } catch {
+        // ignore stale unverified factor cleanup error
+      }
+    }
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: 'totp',
+      issuer: 'QORGAU Admin',
+      friendlyName,
+    })
+    if (error) throw error
+    return data
+  }, [])
+
+  const verifyTotp = useCallback(async ({ factorId, code }) => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const cleanCode = String(code ?? '').replace(/\s+/g, '')
+    const { data, error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId,
+      code: cleanCode,
+    })
+    if (error) throw error
+    const { data: refreshed } = await supabase.auth.getSession()
+    if (refreshed?.session) {
+      setSession(refreshed.session)
+    }
+    return data
+  }, [])
+
+  const unenrollMfaFactor = useCallback(async (factorId) => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const { data, error } = await supabase.auth.mfa.unenroll({ factorId })
+    if (error) throw error
+    return data
+  }, [])
+
   const signInWithGoogle = useCallback(async ({ nextPath = null, forceLogin = false } = {}) => {
     if (!supabase) throw new Error('Authentication is not configured')
     if (nextPath) {
@@ -138,12 +209,34 @@ export function AuthProvider({ children }) {
       isAuthConfigured,
       sendEmailCode,
       verifyEmailCode,
+      signInWithPassword,
+      updatePassword,
+      listMfaFactors,
+      enrollTotp,
+      verifyTotp,
+      unenrollMfaFactor,
       signInWithGoogle,
       reauthWithGoogle,
       updateProfile,
       signOut,
     }),
-    [session, profile, loading, sendEmailCode, verifyEmailCode, signInWithGoogle, reauthWithGoogle, updateProfile, signOut],
+    [
+      session,
+      profile,
+      loading,
+      sendEmailCode,
+      verifyEmailCode,
+      signInWithPassword,
+      updatePassword,
+      listMfaFactors,
+      enrollTotp,
+      verifyTotp,
+      unenrollMfaFactor,
+      signInWithGoogle,
+      reauthWithGoogle,
+      updateProfile,
+      signOut,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

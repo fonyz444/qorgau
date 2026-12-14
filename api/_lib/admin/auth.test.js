@@ -319,3 +319,148 @@ describe('Compensating controls: latest amr Google OAuth, short TTL, re-auth, an
     expect(res.status).toBe(404)
   })
 })
+
+describe('Email + Password + TOTP 2FA (AAL2) admin authentication', () => {
+  it('ALWAYS rejects password-only login (aal1) with 403 mfa_required even when REQUIRE_MFA=false', () => {
+    const pwdAal1 = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal1',
+      amr: [{ method: 'password', timestamp: NOW_SEC - 30 }],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+    let caught
+    try {
+      evaluateAdminPolicy({
+        user: pwdAal1,
+        dbRole: 'super_admin',
+        allowedRoles: ADMIN_ROLES,
+        env: { ...BASE_ENV, REQUIRE_MFA: 'false' },
+        nowMs: NOW_MS,
+      })
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toMatchObject({ status: 403, code: 'mfa_required' })
+  })
+
+  it('rejects password + aal2 when no MFA factor entry exists in amr', () => {
+    const forgedAal2 = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal2',
+      amr: [{ method: 'password', timestamp: NOW_SEC - 30 }],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+    let caught
+    try {
+      evaluateAdminPolicy({
+        user: forgedAal2,
+        dbRole: 'super_admin',
+        allowedRoles: ADMIN_ROLES,
+        env: { ...BASE_ENV, REQUIRE_MFA: 'true' },
+        nowMs: NOW_MS,
+      })
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toMatchObject({ status: 403, code: 'mfa_required' })
+  })
+
+  it('allows password + verified TOTP (aal2) under both REQUIRE_MFA=false and REQUIRE_MFA=true', () => {
+    const pwdTotp = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal2',
+      amr: [
+        { method: 'password', timestamp: NOW_SEC - 120 },
+        { method: 'totp', timestamp: NOW_SEC - 20 },
+      ],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+
+    for (const flag of ['false', 'true']) {
+      const res = evaluateAdminPolicy({
+        user: pwdTotp,
+        dbRole: 'super_admin',
+        allowedRoles: ADMIN_ROLES,
+        env: { ...BASE_ENV, REQUIRE_MFA: flag },
+        nowMs: NOW_MS,
+      })
+      expect(res.role).toBe('super_admin')
+      expect(res.authMethod).toBe('password')
+      expect(res.hasMfa).toBe(true)
+      expect(res.aal).toBe('aal2')
+    }
+  })
+
+  it('allows fresh TOTP step-up to satisfy 5-min re-auth while still enforcing 45-min primary TTL', () => {
+    // Primary password login was 15 min ago (within 45-min TTL, past 5-min re-auth),
+    // but admin just verified a fresh TOTP code 30 seconds ago!
+    const refreshedTotp = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal2',
+      amr: [
+        { method: 'password', timestamp: NOW_SEC - 15 * 60 },
+        { method: 'mfa/totp', timestamp: NOW_SEC - 30 },
+      ],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+    const res = evaluateAdminPolicy({
+      user: refreshedTotp,
+      dbRole: 'super_admin',
+      allowedRoles: ADMIN_ROLES,
+      requireReauth: true,
+      env: { ...BASE_ENV, REQUIRE_MFA: 'true' },
+      nowMs: NOW_MS,
+    })
+    expect(res.role).toBe('super_admin')
+
+    // However, if primary password login was 50 min ago (> 45-min TTL), even a fresh TOTP cannot extend the session!
+    const expiredPrimary = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal2',
+      amr: [
+        { method: 'password', timestamp: NOW_SEC - 50 * 60 },
+        { method: 'totp', timestamp: NOW_SEC - 10 },
+      ],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+    let caught
+    try {
+      evaluateAdminPolicy({
+        user: expiredPrimary,
+        dbRole: 'super_admin',
+        allowedRoles: ADMIN_ROLES,
+        requireReauth: true,
+        env: { ...BASE_ENV, REQUIRE_MFA: 'true' },
+        nowMs: NOW_MS,
+      })
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toMatchObject({ status: 401, code: 'admin_session_expired' })
+  })
+
+  it('still rejects email OTP login even when aal2 + totp is present', () => {
+    const otpWithTotp = makeUser({
+      email: 'super@qorgau.kz',
+      aal: 'aal2',
+      amr: [
+        { method: 'otp', timestamp: NOW_SEC - 60 },
+        { method: 'totp', timestamp: NOW_SEC - 20 },
+      ],
+      appMetadata: { provider: 'email', providers: ['email'] },
+    })
+    let caught
+    try {
+      evaluateAdminPolicy({
+        user: otpWithTotp,
+        dbRole: 'super_admin',
+        allowedRoles: ADMIN_ROLES,
+        env: { ...BASE_ENV, REQUIRE_MFA: 'true' },
+        nowMs: NOW_MS,
+      })
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toMatchObject({ status: 403, code: 'google_oauth_required' })
+  })
+})
