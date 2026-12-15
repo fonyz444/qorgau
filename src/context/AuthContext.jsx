@@ -97,6 +97,24 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
+  const signUpWithPassword = useCallback(async ({ email, password, displayName = '' }) => {
+    if (!supabase) throw new Error('Authentication is not configured')
+    const cleanName = displayName.trim()
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        ...(cleanName ? { data: { full_name: cleanName } } : {}),
+      },
+    })
+    if (error) throw error
+    if (data?.session) {
+      setSession(data.session)
+    }
+    return data
+  }, [])
+
   const updatePassword = useCallback(async (newPassword) => {
     if (!supabase) throw new Error('Authentication is not configured')
     const { data, error } = await supabase.auth.updateUser({ password: newPassword })
@@ -210,6 +228,7 @@ export function AuthProvider({ children }) {
       sendEmailCode,
       verifyEmailCode,
       signInWithPassword,
+      signUpWithPassword,
       updatePassword,
       listMfaFactors,
       enrollTotp,
@@ -227,6 +246,7 @@ export function AuthProvider({ children }) {
       sendEmailCode,
       verifyEmailCode,
       signInWithPassword,
+      signUpWithPassword,
       updatePassword,
       listMfaFactors,
       enrollTotp,
