@@ -59,7 +59,6 @@ function mockDbClient({ claims = null, profile = { blocked_at: null, session_rev
 const BASE_ENV = {
   ADMIN_EMAILS: 'super@qorgau.kz, admin@qorgau.kz, mod@qorgau.kz, regular@qorgau.kz',
   REQUIRE_MFA: 'false',
-  ADMIN_SESSION_TTL_MINUTES: '45',
   ADMIN_REAUTH_MAX_AGE_MINUTES: '5',
 }
 
@@ -264,27 +263,15 @@ describe('Compensating controls: latest amr Google OAuth, short TTL, re-auth, an
     expect(caught).toMatchObject({ status: 403, code: 'google_oauth_required' })
   })
 
-  it('enforces short TTL (45 min) and fresh re-auth (5 min) on dangerous actions', () => {
-    const expired = makeUser({
+  it('keeps long-lived admin sessions active while enforcing fresh re-auth (5 min) on dangerous actions', () => {
+    const sixHoursOld = makeUser({
       email: 'super@qorgau.kz',
-      amr: [{ method: 'oauth', provider: 'google', timestamp: NOW_SEC - 46 * 60 }],
+      amr: [{ method: 'oauth', provider: 'google', timestamp: NOW_SEC - 6 * 60 * 60 }],
     })
-    let ttlErr
-    try {
-      evaluateAdminPolicy({ user: expired, dbRole: 'super_admin', allowedRoles: ADMIN_ROLES, env: BASE_ENV, nowMs: NOW_MS })
-    } catch (err) {
-      ttlErr = err
-    }
-    expect(ttlErr).toMatchObject({ status: 401, code: 'admin_session_expired' })
-
-    const staleReauth = makeUser({
-      email: 'super@qorgau.kz',
-      amr: [{ method: 'oauth', provider: 'google', timestamp: NOW_SEC - 10 * 60 }],
-    })
-    // Normal read succeeds at 10 min...
+    // Long-lived session remains valid for normal admin reads/work (no 45-min cutoff).
     expect(
       evaluateAdminPolicy({
-        user: staleReauth,
+        user: sixHoursOld,
         dbRole: 'super_admin',
         allowedRoles: ADMIN_ROLES,
         requireReauth: false,
@@ -293,11 +280,11 @@ describe('Compensating controls: latest amr Google OAuth, short TTL, re-auth, an
       }).role,
     ).toBe('super_admin')
 
-    // ...but dangerous action with requireReauth=true fails with 403 reauth_required!
+    // ...but dangerous action with requireReauth=true still fails with 403 reauth_required!
     let reauthErr
     try {
       evaluateAdminPolicy({
-        user: staleReauth,
+        user: sixHoursOld,
         dbRole: 'super_admin',
         allowedRoles: ADMIN_ROLES,
         requireReauth: true,
@@ -391,14 +378,13 @@ describe('Email + Password + TOTP 2FA (AAL2) admin authentication', () => {
     }
   })
 
-  it('allows fresh TOTP step-up to satisfy 5-min re-auth while still enforcing 45-min primary TTL', () => {
-    // Primary password login was 15 min ago (within 45-min TTL, past 5-min re-auth),
-    // but admin just verified a fresh TOTP code 30 seconds ago!
+  it('allows fresh TOTP step-up to satisfy 5-min re-auth even on older primary password sessions', () => {
+    // Primary password login was 4 hours ago, but admin just verified a fresh TOTP code 30 seconds ago!
     const refreshedTotp = makeUser({
       email: 'super@qorgau.kz',
       aal: 'aal2',
       amr: [
-        { method: 'password', timestamp: NOW_SEC - 15 * 60 },
+        { method: 'password', timestamp: NOW_SEC - 4 * 60 * 60 },
         { method: 'mfa/totp', timestamp: NOW_SEC - 30 },
       ],
       appMetadata: { provider: 'email', providers: ['email'] },
@@ -413,20 +399,20 @@ describe('Email + Password + TOTP 2FA (AAL2) admin authentication', () => {
     })
     expect(res.role).toBe('super_admin')
 
-    // However, if primary password login was 50 min ago (> 45-min TTL), even a fresh TOTP cannot extend the session!
-    const expiredPrimary = makeUser({
+    // Without fresh TOTP (both primary and TOTP > 5 min old), dangerous mutation still requires re-auth.
+    const staleTotp = makeUser({
       email: 'super@qorgau.kz',
       aal: 'aal2',
       amr: [
-        { method: 'password', timestamp: NOW_SEC - 50 * 60 },
-        { method: 'totp', timestamp: NOW_SEC - 10 },
+        { method: 'password', timestamp: NOW_SEC - 4 * 60 * 60 },
+        { method: 'totp', timestamp: NOW_SEC - 10 * 60 },
       ],
       appMetadata: { provider: 'email', providers: ['email'] },
     })
     let caught
     try {
       evaluateAdminPolicy({
-        user: expiredPrimary,
+        user: staleTotp,
         dbRole: 'super_admin',
         allowedRoles: ADMIN_ROLES,
         requireReauth: true,
@@ -436,7 +422,7 @@ describe('Email + Password + TOTP 2FA (AAL2) admin authentication', () => {
     } catch (err) {
       caught = err
     }
-    expect(caught).toMatchObject({ status: 401, code: 'admin_session_expired' })
+    expect(caught).toMatchObject({ status: 403, code: 'reauth_required' })
   })
 
   it('still rejects email OTP login even when aal2 + totp is present', () => {

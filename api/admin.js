@@ -38,8 +38,9 @@ async function getAdminMe(request) {
       email: actor.email,
       role: actor.role,
       aal: actor.aal,
+      authMethod: actor.authMethod,
+      hasMfa: actor.hasMfa,
       requireMfa: actor.requireMfa,
-      sessionExpiresAt: actor.sessionExpiresAt,
       reauthValidUntil: actor.reauthValidUntil,
     },
   })

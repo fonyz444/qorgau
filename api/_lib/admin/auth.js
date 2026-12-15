@@ -181,22 +181,10 @@ export function evaluateAdminPolicy({
     )
   }
 
-  // 6. Short admin session TTL (30–60 minutes, default 45) anchored to primary sign-in timestamp.
+  // 6. Re-authentication check for dangerous actions (delete, role change, block/unblock).
+  //    Admin sessions stay active for the full Supabase session lifetime (no fixed 45-min cutoff),
+  //    while dangerous mutations still require a recent 2FA code or Google sign-in (within 5 min).
   const nowSec = Math.floor(nowMs / 1000)
-  const ttlMinutes = clampInt(env.ADMIN_SESSION_TTL_MINUTES, 30, 60, 45)
-  const authAgeSec = nowSec - latestPrimaryAmr.timestamp
-
-  if (authAgeSec < -300 || authAgeSec > ttlMinutes * 60) {
-    throw new HttpError(
-      401,
-      'admin_session_expired',
-      `Admin session exceeded ${ttlMinutes}-minute limit. Please sign in again.`,
-      { ttlMinutes },
-    )
-  }
-
-  // 7. Re-authentication check for dangerous actions (delete, role change, block/unblock).
-  //    A fresh TOTP verification (aal2) satisfies re-auth just like a fresh Google OAuth sign-in.
   const reauthMaxMinutes = clampInt(env.ADMIN_REAUTH_MAX_AGE_MINUTES, 1, 15, 5)
   const latestReauthTs =
     aal === 'aal2' && latestMfaAmr
@@ -221,7 +209,6 @@ export function evaluateAdminPolicy({
     authMethod: latestPrimaryAmr.method,
     hasMfa: Boolean(latestMfaAmr),
     authTimestamp: latestPrimaryAmr.timestamp,
-    sessionExpiresAt: new Date((latestPrimaryAmr.timestamp + ttlMinutes * 60) * 1000).toISOString(),
     reauthValidUntil: new Date((latestReauthTs + reauthMaxMinutes * 60) * 1000).toISOString(),
     requireMfa,
   }
@@ -229,8 +216,8 @@ export function evaluateAdminPolicy({
 
 /**
  * Full server guard chain for /api/admin/*:
- * requireUser -> admin_role_of (service_role) -> ADMIN_EMAILS -> latest amr Google OAuth
- * -> REQUIRE_MFA (aal2) -> short session TTL -> optional re-auth.
+ * requireUser -> admin_role_of (service_role) -> ADMIN_EMAILS -> Password+TOTP or Google OAuth
+ * -> REQUIRE_MFA (aal2) -> optional re-auth on dangerous mutations.
  */
 export async function requireRole(
   request,

@@ -27,13 +27,6 @@ const ROLE_LABELS = {
   moderator: 'MODERATOR',
 }
 
-function formatTimeShort(iso) {
-  if (!iso) return '—'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-}
-
 export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onReauth, onOpenSecurity, children }) {
   const { signOut } = useAuth()
   const { pathname } = useLocation()
@@ -208,10 +201,6 @@ export default function AdminLayout({ admin, reauthPrompt, onDismissReauth, onRe
                   {ROLE_LABELS[admin.role] || admin.role}
                 </Badge>
                 <span className="font-mono text-xs text-mute">{admin.email}</span>
-                <span className="hidden font-mono text-xs text-stone sm:inline">·</span>
-                <span className="hidden font-mono text-xs text-ash sm:inline">
-                  Сессия до {formatTimeShort(admin.sessionExpiresAt)}
-                </span>
                 <span className="hidden font-mono text-xs text-ash md:inline">
                   · AAL: {String(admin.aal || 'aal1').toUpperCase()}
                   {admin.requireMfa ? ' (MFA ON)' : ' (MFA OFF)'}
