@@ -14,7 +14,7 @@ export default function RequireAuth({ children }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname, authRequired: true }} />
   }
 
   return children

@@ -25,78 +25,116 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10 sm:space-y-12">
-      {/* Compact dashboard progress mini-bar */}
-      <section
-        aria-label={t('home.progressEyebrow')}
-        className="rounded-2xl border border-hairline-strong bg-surface-card px-5 py-5 sm:px-6 sm:py-5"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.06em] text-mute">
-              <span
-                className={`size-1.5 shrink-0 rounded-full ${completedCount > 0 ? 'bg-safe' : 'bg-signal'}`}
-                aria-hidden="true"
-              />
-              <span>{t('home.progressEyebrow')}</span>
-              <span className="text-stone" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-charcoal">
-                {t('home.progressCompleted', { completed: completedCount, total: totalSimulations })}
-              </span>
-            </div>
-
-            <div className="mt-2.5 flex items-baseline gap-3">
-              <h1 className="font-display text-3xl font-normal leading-none tracking-[-0.02em] text-ink sm:text-4xl">
-                {t('progressPage.totalScoreValue', { score: totalScore, max: maxTotalScore })}
-              </h1>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums leading-tight ${
-                  totalScore > 0
-                    ? 'bg-safe/20 text-[#7ee0af]'
-                    : 'bg-white/[0.08] text-mute'
-                }`}
-              >
-                {percent}%
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button to={primaryTo} variant="primary" className="h-11 px-4 text-sm">
-              {primaryLabel}
-              <Icon name="arrowRight" className="size-4" />
-            </Button>
-            <Button to={profilePath} variant="secondary" className="h-11 px-4 text-sm">
-              <Icon name="user" className="size-4 text-mute" />
-              {t('home.openProfileProgress')}
-            </Button>
-          </div>
-        </div>
-
-        {/* 3-segment simulation completion indicator */}
-        <div
-          className="mt-4 grid grid-cols-3 gap-2"
-          role="progressbar"
-          aria-valuenow={totalScore}
-          aria-valuemin={0}
-          aria-valuemax={maxTotalScore}
-          aria-label={t('progressPage.totalScoreProgressLabel')}
+      {/* Compact dashboard progress mini-bar (for signed-in users) or quick signup bar (for guests) */}
+      {user ? (
+        <section
+          aria-label={t('home.progressEyebrow')}
+          className="rounded-2xl border border-hairline-strong bg-surface-card px-5 py-5 sm:px-6 sm:py-5"
         >
-          {ACTIVE_SIMULATIONS.map((sim) => {
-            const done = Boolean(progress[sim.id])
-            return (
-              <span
-                key={sim.id}
-                title={t(`simulations.${sim.id}.title`)}
-                className={`h-1.5 rounded-full transition-colors duration-300 ${
-                  done ? 'bg-safe' : 'bg-white/[0.08]'
-                }`}
-              />
-            )
-          })}
-        </div>
-      </section>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.06em] text-mute">
+                <span
+                  className={`size-1.5 shrink-0 rounded-full ${completedCount > 0 ? 'bg-safe' : 'bg-signal'}`}
+                  aria-hidden="true"
+                />
+                <span>{t('home.progressEyebrow')}</span>
+                <span className="text-stone" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-charcoal">
+                  {t('home.progressCompleted', { completed: completedCount, total: totalSimulations })}
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex items-baseline gap-3">
+                <h1 className="font-display text-3xl font-normal leading-none tracking-[-0.02em] text-ink sm:text-4xl">
+                  {t('progressPage.totalScoreValue', { score: totalScore, max: maxTotalScore })}
+                </h1>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums leading-tight ${
+                    totalScore > 0 ? 'bg-safe/20 text-[#7ee0af]' : 'bg-white/[0.08] text-mute'
+                  }`}
+                >
+                  {percent}%
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button to={primaryTo} variant="primary" className="h-11 px-4 text-sm">
+                {primaryLabel}
+                <Icon name="arrowRight" className="size-4" />
+              </Button>
+              <Button to={profilePath} variant="secondary" className="h-11 px-4 text-sm">
+                <Icon name="user" className="size-4 text-mute" />
+                {t('home.openProfileProgress')}
+              </Button>
+            </div>
+          </div>
+
+          {/* 3-segment simulation completion indicator */}
+          <div
+            className="mt-4 grid grid-cols-3 gap-2"
+            role="progressbar"
+            aria-valuenow={totalScore}
+            aria-valuemin={0}
+            aria-valuemax={maxTotalScore}
+            aria-label={t('progressPage.totalScoreProgressLabel')}
+          >
+            {ACTIVE_SIMULATIONS.map((sim) => {
+              const done = Boolean(progress[sim.id])
+              return (
+                <span
+                  key={sim.id}
+                  title={t(`simulations.${sim.id}.title`)}
+                  className={`h-1.5 rounded-full transition-colors duration-300 ${
+                    done ? 'bg-safe' : 'bg-white/[0.08]'
+                  }`}
+                />
+              )
+            })}
+          </div>
+        </section>
+      ) : (
+        <section
+          aria-label={t('home.guestRegisterEyebrow')}
+          className="rounded-2xl border border-hairline-strong bg-surface-card px-5 py-5 sm:px-6 sm:py-5"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.06em] text-mute">
+                <span className="size-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
+                <span>{t('home.guestRegisterEyebrow')}</span>
+              </div>
+              <h1 className="mt-2 font-display text-2xl font-normal leading-snug tracking-[-0.01em] text-ink sm:text-3xl">
+                {t('home.guestRegisterTitle')}
+              </h1>
+              <p className="mt-1 text-sm text-charcoal">{t('home.guestRegisterDesc')}</p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <Button
+                to="/login"
+                state={{ initialMode: 'signup', from: primaryTo }}
+                variant="primary"
+                className="h-11 px-4 text-sm"
+              >
+                {t('auth.tabSignUp')}
+                <Icon name="arrowRight" className="size-4" />
+              </Button>
+              <Button
+                to="/login"
+                state={{ initialMode: 'signin', from: '/' }}
+                variant="secondary"
+                className="h-11 px-4 text-sm"
+              >
+                {t('auth.tabSignIn')}
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* AI Defence Lab highlight */}
       <section aria-labelledby="home-ai-heading">

@@ -46,6 +46,9 @@ const en = {
     progressCompleted: '{completed} of {total} simulations',
     continueTraining: 'Continue',
     openProfileProgress: 'Profile',
+    guestRegisterEyebrow: 'QUICK START · NO EMAIL CONFIRMATION',
+    guestRegisterTitle: 'Create an account to start training',
+    guestRegisterDesc: 'Sign up in 10 seconds to record your scores, attempt history, and vulnerability profile.',
     simulationsEyebrow: 'TRAINING MODULES',
     simulationsHeading: 'Three simulations',
     simulationsIntro: 'Each simulation has 3 realistic scenarios and takes about 5 minutes.',
@@ -238,6 +241,7 @@ const en = {
     signUpButton: 'Create account',
     signingUp: 'Creating account…',
     signupConfirmEmailNotice: 'Account created! Confirm your email via the link sent to {email}, then sign in with your password.',
+    requiredForTrainingNotice: 'Create an account or sign in to run simulations and save your progress — no email confirmation required.',
     errorFillFields: 'Please enter your email and password.',
     errorPasswordTooShort: 'Password must be at least {min} characters.',
     errorPasswordMismatch: 'Passwords do not match.',
@@ -303,7 +307,7 @@ const en = {
       'QORGAU is an educational cybersecurity platform for residents of Kazakhstan. We collect only the minimum data needed to save your training progress.',
     section1Title: 'What data we collect',
     section1Body:
-      'If you train as a guest, your scores stay only in your browser localStorage and are never sent to our servers. If you sign in with email or Google, we store your email address, display name, preferred language, and simulation attempt history.',
+      'When you register with email or Google, we store your email address, display name, preferred language, and simulation attempt history. Messages sent to the Live AI Call and AI Threat Scanner have personal data (cards, IINs, phone numbers) masked automatically before storage.',
     section2Title: 'How we use your data',
     section2Body:
       'Your account data is used strictly to authenticate you, sync your training progress across devices, and calculate your scores on the server. We never sell or share your personal data with third parties for advertising.',

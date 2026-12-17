@@ -41,7 +41,14 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="simulations" element={<SimulationsPage />} />
-        <Route path="simulations/:id" element={<SimulationPage />} />
+        <Route
+          path="simulations/:id"
+          element={
+            <RequireAuth>
+              <SimulationPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="ai-call"
           element={
@@ -58,7 +65,14 @@ export default function App() {
             </RequireAuth>
           }
         />
-        <Route path="progress" element={<ProgressPage />} />
+        <Route
+          path="progress"
+          element={
+            <RequireAuth>
+              <ProgressPage />
+            </RequireAuth>
+          }
+        />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />

@@ -26,9 +26,20 @@ export default function LoginPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const redirectTo = location.state?.from || '/account'
+  const rawFrom = location.state?.from
+  const redirectTo =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//')
+      ? rawFrom
+      : '/account'
+  const wasAuthRequired = Boolean(location.state?.authRequired)
+  const defaultMode =
+    location.state?.initialMode === 'signin'
+      ? 'signin'
+      : location.state?.initialMode === 'signup' || wasAuthRequired
+        ? 'signup'
+        : 'signin'
 
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const [mode, setMode] = useState(defaultMode) // 'signin' | 'signup'
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -185,6 +196,16 @@ export default function LoginPage() {
                 {t('auth.tabSignUp')}
               </button>
             </div>
+
+            {wasAuthRequired && !error && !notice && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-lg border border-hairline-strong bg-surface-elevated px-4 py-3 text-sm text-body"
+              >
+                <Icon name="shield" className="mt-0.5 size-4 shrink-0 text-safe" />
+                <span>{t('auth.requiredForTrainingNotice')}</span>
+              </div>
+            )}
 
             {error && (
               <div
