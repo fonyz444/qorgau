@@ -1,0 +1,4 @@
+-- Rollback for 20261220000000_admin_analytics_remove_k_threshold.sql
+-- To restore k >= 5 suppression across all 7 analytics RPCs, re-apply:
+--   supabase/migrations/20261214000100_admin_analytics.sql
+-- (All 7 RPC definitions in that file use CREATE OR REPLACE FUNCTION with REVOKE/GRANT.)

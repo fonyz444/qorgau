@@ -390,7 +390,7 @@ const ru = {
   },
 
   adminDashboard: {
-    eyebrow: 'АНАЛИТИКА · ТОЛЬКО АГРЕГАТЫ (K ≥ 5)',
+    eyebrow: 'АНАЛИТИКА · ТОЛЬКО АГРЕГАТЫ',
     title: 'Дашборд аналитики',
     subtitle: 'Агрегированные метрики без PII и сырых текстов, строго по live-попыткам.',
     tabOverview: 'Обзор и динамика',
@@ -410,11 +410,11 @@ const ru = {
     refresh: 'Обновить',
     cacheHit: 'КЭШ',
     liveRpc: 'LIVE RPC',
-    insufficientData: 'Недостаточно данных (порог k ≥ 5)',
-    hiddenTotalNote: 'Есть скрытые срезы — общий итог скрыт (k ≥ 5)',
+    insufficientData: 'Пока нет данных',
+    hiddenTotalNote: 'По части категорий пока нет данных',
     sampleLabel: 'n = {n}',
     emptyTitle: 'Нет данных по выбранным фильтрам',
-    emptyBody: 'За выбранный период нет live-попыток или число уникальных пользователей ниже порога приватности (k < 5).',
+    emptyBody: 'За выбранный период пока нет live-попыток.',
     resetFilters: 'Сбросить фильтры',
     kpiRegistered: 'Регистрации',
     kpiCompletedAll: 'Завершили все',

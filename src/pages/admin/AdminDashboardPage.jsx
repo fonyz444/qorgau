@@ -154,7 +154,7 @@ export default function AdminDashboardPage({ onApiError }) {
         <div className="flex flex-wrap items-center gap-2">
           {state.payload && (
             <span className="rounded-full border border-hairline-strong bg-surface-card px-3 py-1 font-mono text-[11px] text-mute">
-              {state.payload.cached ? t('adminDashboard.cacheHit') : t('adminDashboard.liveRpc')} · k ≥ {state.payload.minK}
+              {state.payload.cached ? t('adminDashboard.cacheHit') : t('adminDashboard.liveRpc')}
             </span>
           )}
           <Button

@@ -69,7 +69,7 @@ export async function exportChartContainerToPng(containerEl, { filename, title =
 
     ctx.fillStyle = '#888e90'
     ctx.font = '400 10px monospace'
-    ctx.fillText('QORGAU ANALYTICS · AGGREGATES ONLY (k ≥ 5)', padX, totalH - 12)
+    ctx.fillText('QORGAU ANALYTICS · AGGREGATES ONLY', padX, totalH - 12)
 
     const pngUrl = canvas.toDataURL('image/png')
     const link = document.createElement('a')

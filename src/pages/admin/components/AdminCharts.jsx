@@ -142,7 +142,6 @@ export function ChartCard({
   title,
   periodLabel,
   sampleSize = null,
-  hasHiddenSlices = false,
   allSuppressed = false,
   onExportPng,
   children,
@@ -151,17 +150,14 @@ export function ChartCard({
   const containerRef = useRef(null)
   const [exporting, setExporting] = useState(false)
 
-  // Privacy Rule #3: NEVER display total n when any slice in this breakdown is suppressed.
-  const canShowSampleN = !allSuppressed && !hasHiddenSlices && typeof sampleSize === 'number' && sampleSize >= 5
+  const canShowSampleN = !allSuppressed && typeof sampleSize === 'number' && sampleSize >= 1
 
   async function handlePngClick() {
     if (!onExportPng || allSuppressed || exporting) return
     setExporting(true)
     try {
       await onExportPng(section, chartId)
-      const subtitle = canShowSampleN
-        ? `${periodLabel} · n = ${sampleSize}`
-        : `${periodLabel} · k ≥ 5`
+      const subtitle = canShowSampleN ? `${periodLabel} · n = ${sampleSize}` : periodLabel
       await exportChartContainerToPng(containerRef.current, {
         filename: `qorgau-${chartId}.png`,
         title,
@@ -191,15 +187,6 @@ export function ChartCard({
             </span>
           )}
 
-          {!allSuppressed && hasHiddenSlices && (
-            <span
-              className="rounded-full border border-hairline-strong bg-surface-deep px-2.5 py-0.5 font-mono text-[10px] text-ash"
-              title={t('adminDashboard.hiddenTotalNote')}
-            >
-              k ≥ 5
-            </span>
-          )}
-
           {onExportPng && !allSuppressed && (
             <button
               type="button"
@@ -226,12 +213,6 @@ export function ChartCard({
           children
         )}
       </div>
-
-      {!allSuppressed && hasHiddenSlices && (
-        <p className="mt-4 border-t border-hairline pt-3 font-mono text-[11px] text-ash">
-          {t('adminDashboard.hiddenTotalNote')}
-        </p>
-      )}
     </section>
   )
 }

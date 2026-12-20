@@ -1,4 +1,4 @@
-export const MIN_K_ANONYMITY = 5
+export const MIN_K_ANONYMITY = 1
 
 const FORBIDDEN_PII_KEYS = new Set([
   'email',

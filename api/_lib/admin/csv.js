@@ -21,9 +21,7 @@ export function formatCsvRow(cells) {
 }
 
 /**
- * Converts already-aggregated, k-anonymized (k >= 5) analytics data into a UTF-8 BOM CSV string.
- * Privacy rule: NEVER outputs aggregate totals alongside suppressed slices (prevents differencing attacks)
- * and NEVER includes PII (emails, names, user IDs, raw text).
+ * Converts already-aggregated, PII-free analytics data into a UTF-8 BOM CSV string.
  */
 export function buildAnalyticsCsv({ section = 'all', filters, data }) {
   const rows = [
@@ -44,9 +42,9 @@ export function buildAnalyticsCsv({ section = 'all', filters, data }) {
         metric,
         segment,
         suppressed ? '' : n ?? '',
-        suppressed ? 'insufficient_data' : value ?? '',
+        suppressed ? 'no_data' : value ?? '',
         unit,
-        suppressed ? 'suppressed_k_lt_5' : 'ok',
+        suppressed ? 'no_data' : 'ok',
         periodLabel,
         loc,
         sim,

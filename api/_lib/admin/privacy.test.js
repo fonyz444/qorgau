@@ -9,23 +9,29 @@ import {
   stripStatsPii,
 } from './privacy.js'
 
-describe('k-anonymity (k >= 5) & complementary suppression', () => {
-  it('suppresses any group with n < 5 without revealing the exact count', () => {
-    for (const smallN of [0, 1, 2, 4]) {
+describe('Analytics aggregation & PII stripping (k >= 1 default, optional k-threshold helpers)', () => {
+  it('allows live groups from n >= 1 by default and suppresses only empty (n = 0) buckets', () => {
+    expect(MIN_K_ANONYMITY).toBe(1)
+    const emptyRes = guardAggregateBucket({ key: 'kk', n: 0, avgScore: 0 })
+    expect(emptyRes.suppressed).toBe(true)
+    expect(emptyRes.n).toBeNull()
+
+    for (const smallN of [1, 2, 4, 5]) {
       const res = guardAggregateBucket({ key: 'kk', n: smallN, avgScore: 22.5 })
-      expect(res.suppressed).toBe(true)
-      expect(res.reason).toBe('insufficient_data')
-      expect(res.minK).toBe(MIN_K_ANONYMITY)
-      expect(res.n).toBeNull()
-      expect(res.avgScore).toBeUndefined()
+      expect(res.suppressed).toBe(false)
+      expect(res.n).toBe(smallN)
+      expect(res.avgScore).toBe(22.5)
     }
   })
 
-  it('passes groups with n >= 5 and strips any forbidden PII keys', () => {
-    const rows = guardAggregateSeries([
-      { key: 'kk', n: 5, avgScore: 24.1, email: 'leak@test.kz', input_text: 'secret' },
-      { key: 'en', n: 3, avgScore: 18.0 },
-    ])
+  it('strips forbidden PII keys and still supports explicit minK when requested', () => {
+    const rows = guardAggregateSeries(
+      [
+        { key: 'kk', n: 5, avgScore: 24.1, email: 'leak@test.kz', input_text: 'secret' },
+        { key: 'en', n: 3, avgScore: 18.0 },
+      ],
+      { minK: 5 },
+    )
     expect(rows[0]).toEqual({ key: 'kk', n: 5, avgScore: 24.1, suppressed: false })
     expect(rows[0].email).toBeUndefined()
     expect(rows[0].input_text).toBeUndefined()
@@ -109,21 +115,21 @@ describe('Audit PII sanitization & CSV injection protection', () => {
     expect(escapeCsvCell('safe text')).toBe('safe text')
   })
 
-  it('builds UTF-8 BOM CSV with suppressed slices marked insufficient_data and zero PII', () => {
+  it('builds UTF-8 BOM CSV with empty slices marked no_data and zero PII', () => {
     const csv = buildAnalyticsCsv({
       section: 'funnel',
       filters: { period: '30d', locale: 'all', simulationId: 'all' },
       data: {
         funnel: {
           stages: [
-            { stage: 'registered', n: 12, rate: 100, suppressed: false },
+            { stage: 'registered', n: 2, rate: 100, suppressed: false },
             { stage: 'completed_all', n: null, rate: null, suppressed: true },
           ],
         },
       },
     })
     expect(csv.startsWith('\uFEFF')).toBe(true)
-    expect(csv).toContain('funnel,conversion_rate,registered,12,100,%,ok,30d,all,all')
-    expect(csv).toContain('funnel,conversion_rate,completed_all,,insufficient_data,%,suppressed_k_lt_5,30d,all,all')
+    expect(csv).toContain('funnel,conversion_rate,registered,2,100,%,ok,30d,all,all')
+    expect(csv).toContain('funnel,conversion_rate,completed_all,,no_data,%,no_data,30d,all,all')
   })
 })

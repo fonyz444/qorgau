@@ -5,7 +5,7 @@ import { writeAdminAuditLog } from './audit.js'
 import { ADMIN_ROLES, requireRole } from './auth.js'
 import { withStatsCache } from './cache.js'
 import { buildAnalyticsCsv } from './csv.js'
-import { applyComplementarySuppression, MIN_K_ANONYMITY, stripStatsPii } from './privacy.js'
+import { MIN_K_ANONYMITY, stripStatsPii } from './privacy.js'
 import {
   parseQuery,
   StatsExportPngSchema,
@@ -71,8 +71,8 @@ async function runOverviewSliceEndpoint(request, { metric, sliceKey = null, requ
   const filters = parseQuery(request, StatsFilterQuerySchema)
   const window = resolvePeriodWindow(filters)
 
-  // 4. Shared cached overview (5–15 min TTL) with cross-metric complementary suppression applied
-  const cacheKey = buildCacheKey('overview', window)
+  // 4. Shared cached overview (5–15 min TTL) across live aggregates (PII-free)
+  const cacheKey = buildCacheKey('overview_v2', window)
   const { data: overviewData, cached, ttlSeconds } = await withStatsCache(cacheKey, () =>
     computeOverviewPayload(adminClient(), window),
   )
@@ -188,7 +188,7 @@ async function computeOverviewPayload(db, w) {
     }),
   ])
 
-  return applyComplementarySuppression({
+  return {
     funnel,
     scores,
     scenarioErrors,
@@ -196,7 +196,7 @@ async function computeOverviewPayload(db, w) {
     aiCalls,
     scanner,
     skillRetention,
-  })
+  }
 }
 
 export async function getStatsOverview(request, ctx) {
@@ -213,7 +213,7 @@ export async function exportStatsCsv(request, { requestId }) {
 
   const params = parseQuery(request, StatsExportQuerySchema)
   const window = resolvePeriodWindow(params)
-  const cacheKey = buildCacheKey('overview', window)
+  const cacheKey = buildCacheKey('overview_v2', window)
 
   const { data, cached } = await withStatsCache(cacheKey, () => computeOverviewPayload(adminClient(), window))
   const safeData = stripStatsPii(data)

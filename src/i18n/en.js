@@ -393,7 +393,7 @@ const en = {
   },
 
   adminDashboard: {
-    eyebrow: 'ANALYTICS · AGGREGATES ONLY (K ≥ 5)',
+    eyebrow: 'ANALYTICS · AGGREGATES ONLY',
     title: 'Analytics Dashboard',
     subtitle: 'Privacy-preserving aggregated metrics (no PII or raw messages) across live attempts only.',
     tabOverview: 'Overview & Skill',
@@ -413,11 +413,11 @@ const en = {
     refresh: 'Refresh',
     cacheHit: 'CACHED',
     liveRpc: 'LIVE RPC',
-    insufficientData: 'Insufficient data (k ≥ 5 threshold)',
-    hiddenTotalNote: 'Suppressed slices present — total omitted (k ≥ 5)',
+    insufficientData: 'No data yet',
+    hiddenTotalNote: 'Some categories have no data yet',
     sampleLabel: 'n = {n}',
     emptyTitle: 'No data for selected filters',
-    emptyBody: 'No live attempts match the selected window, or unique users fall below the k ≥ 5 privacy threshold.',
+    emptyBody: 'No live attempts have been recorded for the selected window yet.',
     resetFilters: 'Reset filters',
     kpiRegistered: 'Registrations',
     kpiCompletedAll: 'Completed all',
